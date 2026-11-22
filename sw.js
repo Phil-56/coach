@@ -1,5 +1,5 @@
 // Coach — service worker : fonctionnement hors ligne après le premier chargement.
-const CACHE = 'coach-v3';
+const CACHE = 'coach-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './programme.json', './voix.json', './voix.m4a'];
 

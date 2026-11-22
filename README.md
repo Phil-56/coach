@@ -15,8 +15,23 @@ reste sur l'iPhone et s'exporte en CSV pour l'analyse mensuelle avec les donnée
 ## Ce que fait l'app
 
 - **Programme de la semaine** (défini dans `programme.json`) : force lundi / mercredi / vendredi
-  (alternance A / B), marche mardi / jeudi, sortie longue VTT le samedi, repos le dimanche,
+  (**rotation A / B / C**), marche mardi / jeudi, sortie longue VTT le samedi, repos le dimanche,
   **sauna infrarouge mardi et jeudi matin**, séance du soir tous les soirs.
+- **Séance C — espalier Artimex** (câbles, poulies, pile de poids de 11 plaques de 2 kg par colonne) :
+  une seule configuration par séance, réglée pendant **4 min d'installation guidée** au début, avec une
+  poignée sur chaque câble. Les deux configurations alternent d'une séance C à l'autre :
+  - *Poulies à mi-hauteur* : tirage à un bras, écarté inversé, Pallof press, développé debout, flexion des poignets, mollets.
+  - *Poulies en haut* : tirage bras tendus, tirage à genoux, tirage visage, flexions moto, bird dog, mollets.
+  La position de la broche conseillée (ex. « 3 plaques (6 kg) ») s'affiche pour chaque exercice ; ajuste-la
+  pour faire 12 à 20 répétitions avec 2 à 3 en réserve.
+- **Préparation moto (Himalaya, été 2027)**, intégrée à la séance C : anti-rotation (Pallof press),
+  haut du dos et posture (écarté inversé, tirage visage), bas du dos (bird dog), position debout sur les
+  cale-pieds (flexions moto), tenue du guidon (flexion des poignets), endurance (marche, VTT).
+- **Dehors ou dedans, au choix** : au démarrage de la marche ou de l'intensité, l'app demande
+  *Dehors* (marche, montées à VTT) ou *Dedans* (marche sur place, montées de step). Le vélo
+  d'appartement apparaît dès que `"equipement": ["velo"]` est dans `programme.json` (marche → 30 min
+  de vélo facile ; intensité → 5 × 2 min d'effort soutenu). L'Apple Watch à lancer est adaptée
+  (Marche en extérieur / intérieur, Vélo en extérieur / intérieur).
 - **Début de séance** : écran « Lance l'Apple Watch » (20 s, ou « Passer » dès que la montre est lancée).
 - **Avant chaque nouvel exercice**, pendant le repos de 75 s : **description détaillée** à l'écran et à la voix
   (installation, mouvement, respiration) avec le dessin animé.
@@ -54,6 +69,9 @@ Tout se règle dans `programme.json`, sans toucher à la page :
   "sauna": { "jours": ["mardi", "jeudi"], "duree_min": 25 },
   "cibles": { "force": 3, "sauna": 2, "soir": 7, "marche": 2 },
   "intensite": false,
+  "seance_c": true,
+  "plaque_kg": 2,
+  "equipement": [],
   "repos_series_s": 60,
   "repos_exercices_s": 75,
   "objectifs": ["…", "…"]
@@ -63,6 +81,8 @@ Tout se règle dans `programme.json`, sans toucher à la page :
 - Valeurs possibles pour chaque jour : `force`, `marche`, `sortie_longue`, `intensite`, `repos`.
 - `intensite: true` ajoute la séance intensité (5 × 2 min de montées de step) : proposée en option,
   et utilisée le jour `sortie_longue` s'il n'y a pas de fenêtre VTT.
+- `seance_c: false` revient à l'alternance A / B seule ; `plaque_kg` = poids d'une plaque de l'espalier ;
+  `equipement: ["velo"]` active le vélo d'appartement.
 - Les repos sont toujours ramenés entre 60 et 90 s, même si le fichier indique autre chose.
 - Les exercices, les séries et les fourchettes de répétitions (jamais sous 12) sont dans la page et
   ne se modifient pas par ce fichier.
@@ -80,7 +100,7 @@ Fichiers, AirDrop, Mail…). Fichier `coach-historique-AAAA-MM-JJ.csv`, séparat
 | colonne | contenu |
 |---|---|
 | `date`, `jour` | date de la séance |
-| `seance`, `code` | ex. « Séance A » / `A` ; codes : A, B, L (libre), I (intensité), M (marche), N (sauna), S (soir) |
+| `seance`, `code` | ex. « Séance A » / `A` ; codes : A, B, C (espalier), L (libre), I (intensité), M (marche), N (sauna), S (soir) |
 | `statut` | `terminée` ou `interrompue` (arrêtée après plus d'1 min ; absente du bilan, présente dans l'export) |
 | `heure_debut`, `heure_fin`, `duree_min` | horaires réels de la séance, à recaler sur les entraînements Apple Watch |
 | `programme_du_jour` | ce qui était prévu ce jour-là (ex. « Marche 30 min + sauna ») |
@@ -89,6 +109,8 @@ Fichiers, AirDrop, Mail…). Fichier `coach-historique-AAAA-MM-JJ.csv`, séparat
 | `cible` | répétitions ou durée visées |
 | `debut_element`, `fin_element` | horaires de l'exercice, pour isoler la fréquence cardiaque exercice par exercice |
 | `version_programme` | version de `programme.json` en vigueur |
+| `lieu` | `dehors`, `dedans` ou `velo` pour la marche et l'intensité |
+| `config_espalier` | 1 (poulies à mi-hauteur) ou 2 (poulies en haut) pour la séance C |
 
 Un exemple produit par les tests se trouve dans `captures/exemple-coach-historique-*.csv` (non publié).
 
@@ -193,6 +215,7 @@ excentriques) + 10 s de mise en place ; « Passer » si tu finis plus tôt.
 | `sw.js` | Fonctionnement hors ligne (un service worker doit être un fichier séparé) |
 | `voix.m4a`, `voix.json` | Toutes les annonces vocales (voix Thomas) dans un seul fichier audio : il passe par AirPlay et joue plus fort que la synthèse vocale |
 | `outils/generer_voix.py` | Outil de maintenance pour régénérer les voix (pas besoin de le publier) |
+| `outils/test_coach.py` | Tests de bout en bout (Playwright), à lancer avant chaque publication (pas besoin de le publier) |
 | `.nojekyll` | Sert les fichiers tels quels sur GitHub Pages |
 
 ## Tests effectués (Playwright, Chromium)
