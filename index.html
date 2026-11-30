@@ -47,6 +47,19 @@ h1,h2,h3,p{margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,1.4vw,28px)}
 .card h3{font-size:.8em;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:750;margin-bottom:.5em}
 .col{display:flex;flex-direction:column;gap:clamp(12px,1.4vw,28px);min-width:0}
+.tilescard{grid-column:1/-1}
+.coach{border-left:6px solid var(--green);background:#0f1d15;border-radius:14px;padding:.7em 1em;font-size:1.1em;font-weight:700;line-height:1.35}
+.coach b{color:var(--green)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:12px;margin-top:12px}
+.tile{background:var(--panel2);border:2px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tile.rec{border-color:var(--green);box-shadow:0 0 0 4px rgba(47,211,107,.15)}
+.tile h4{margin:0;font-size:1.3em;display:flex;gap:.4em;align-items:center}
+.tile .badge{font-size:.6em;background:var(--green);color:#03140a;border-radius:8px;padding:.15em .5em;font-weight:900;margin-left:auto}
+.tile .sub{color:var(--muted);font-size:.85em;line-height:1.3}
+.tile .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.opt{min-height:56px;padding:.35em .9em;border-radius:14px;border:1px solid var(--line);background:#0b1016;font-weight:800;font-size:clamp(16px,1.3vw,26px)}
+.opt.rec{background:var(--green);color:#03140a;border-color:var(--green)}
+.opt.done{opacity:.5}
 .plan-title{font-size:clamp(28px,3.4vw,64px);font-weight:900;line-height:1.05}
 .plan-sub{color:var(--muted);font-size:1.05em;margin-top:.2em}
 .exlist{list-style:none;padding:0;margin:.8em 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.25em 1.2em;font-size:.92em}
@@ -68,6 +81,8 @@ h1,h2,h3,p{margin:0}
 .big{font-size:1.25em;font-weight:850;line-height:1.25}
 .wake{margin-top:.6em;font-size:clamp(22px,2.4vw,46px);font-weight:900;color:var(--accent);line-height:1.2}
 .wake span{color:var(--text)}
+.wakeadj{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin-top:.5em}
+.wakeadj input{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#0b1016;padding:.3em .6em}
 .wx-now{font-size:1.25em;font-weight:800}
 .wx-dec{margin-top:.5em;font-weight:750}
 .wx-dec.in{color:#9fd0ff}.wx-dec.out{color:var(--green)}
@@ -101,7 +116,7 @@ table.w4 td:first-child,table.w4 th:first-child{text-align:left}
 .tags{display:flex;flex-wrap:wrap;gap:2px}
 .tag{font-size:.8em;font-weight:900;border-radius:6px;padding:0 5px;color:#000}
 .t-A{background:var(--blue)}.t-B{background:var(--violet)}.t-I{background:var(--orange)}.t-S{background:var(--teal)}.t-M{background:var(--green)}
-.t-L{background:#e7e7e7}.t-C{background:#e0b36a}.t-N{background:var(--rose)}
+.t-L{background:#e7e7e7}.t-C{background:#e0b36a}.t-V{background:#7fd1ff}.t-T{background:#9be38a}.t-N{background:var(--rose)}
 .legend{display:flex;flex-wrap:wrap;gap:.8em;margin-top:.6em;font-size:.78em;color:var(--muted)}
 .settings .row{display:flex;flex-wrap:wrap;gap:.8em;align-items:center;margin-top:.5em}
 .settings input,.settings select{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#0b1016;padding:.3em .6em}
@@ -238,8 +253,8 @@ table.w4 td:first-child,table.w4 th:first-child{text-align:left}
       <div class="today" id="todayLbl"></div>
       <button class="btn" id="bMuteHome"></button>
     </div>
+    <div class="card tilescard" id="tilesCard"></div>
     <div class="col" id="colL">
-      <div class="card" id="planCard"></div>
       <div class="card" id="tomorrowCard"></div>
       <div class="card" id="bilanCard"></div>
     </div>
@@ -249,7 +264,7 @@ table.w4 td:first-child,table.w4 th:first-child{text-align:left}
       <div class="card" id="vttCard"><h3>Sortie longue VTT</h3><div class="note">Calcul de la meilleure fenêtre…</div></div>
       <div class="card settings" id="setCard">
         <h3>Réglages</h3>
-        <div class="row"><label>Fin de séance souhaitée <input type="time" id="setFin"></label>
+        <div class="row"><label>Lever habituel <input type="time" id="setLever"></label>
           <label>Lever → début <select id="setMarge"><option>10</option><option>15</option><option>20</option><option>30</option><option>45</option></select> min</label></div>
         <div class="row"><button class="btn" id="bExport">Exporter l'historique (CSV)</button></div>
         <div class="note" id="progNote"></div>
@@ -349,8 +364,8 @@ const DEFAULT_PROG = {
   version: 'par défaut',
   semaine: { lundi: 'force', mardi: 'marche', mercredi: 'force', jeudi: 'marche', vendredi: 'force', samedi: 'sortie_longue', dimanche: 'repos' },
   sauna: { jours: ['mardi', 'jeudi'], duree_min: 25 },
-  cibles: { force: 3, sauna: 2, soir: 7, marche: 2 },
-  intensite: false, seance_c: true, plaque_kg: 2, equipement: [],
+  cibles: { force: 3, sauna: 2, soir: 7, marche: 2, endurance_min: 150 },
+  intensite: false, seance_c: true, plaque_kg: 2, equipement: [], velo: { pmax_w: 120 },
   repos_series_s: 60, repos_exercices_s: 75,
   objectifs: [], note: ''
 };
@@ -487,16 +502,16 @@ const DESC = {
 "say": "Installation : allongé sur le dos, bras tendus vers le plafond, hanches et genoux pliés à angle droit, bas du dos plaqué au sol. Mouvement : tends lentement un bras derrière la tête et la jambe opposée vers l'avant, sans que le dos se décolle. Reviens, puis change de côté. Douze de chaque côté. Expire en tendant."
 }
 };
-Object.assign(EX, {"rowU": {"name": "Tirage à un bras", "detail": "Câble à mi-hauteur · face à la colonne", "min": 12, "max": 15, "per": "côté", "charge": 3, "safety": "Expire en tirant, ne bloque jamais ta respiration."}, "revFly": {"name": "Écarté inversé", "detail": "Les deux câbles croisés · bras presque tendus", "min": 15, "max": 20, "charge": 1, "safety": "Expire en ouvrant les bras. Léger."}, "pallof": {"name": "Pallof press", "detail": "De profil à la colonne · le buste ne tourne pas", "min": 12, "max": 12, "per": "côté", "charge": 2, "safety": "Expire en poussant, le buste ne tourne pas."}, "pressC": {"name": "Développé debout", "detail": "Dos à l'espalier · une poignée dans chaque main", "min": 12, "max": 15, "charge": 2, "safety": "Expire en poussant. Garde deux à trois répétitions en réserve.", "both": true}, "poignets": {"name": "Flexion des poignets", "detail": "Assis sur le step · avant-bras sur les cuisses · haltères légers", "min": 15, "max": 20, "safety": "Expire en montant. Seuls les poignets bougent."}, "brasT": {"name": "Tirage bras tendus", "detail": "Câbles en haut · mains vers les hanches", "min": 15, "max": 15, "charge": 2, "safety": "Expire en descendant les bras. Coudes presque tendus.", "both": true}, "tirG": {"name": "Tirage à genoux", "detail": "À genoux face à l'espalier · poignées vers les épaules", "min": 12, "max": 15, "charge": 3, "safety": "Expire en tirant, ne bloque jamais ta respiration.", "both": true}, "faceP": {"name": "Tirage visage", "detail": "Câbles en haut · mains vers les oreilles, coudes hauts", "min": 15, "max": 20, "charge": 1, "safety": "Expire en tirant. Léger, omoplates serrées.", "both": true}, "squatM": {"name": "Flexions moto", "detail": "Comme debout sur les cale-pieds · mains sur un guidon imaginaire", "min": 15, "max": 20, "safety": "Expire en remontant. Dos droit, sans saut."}, "birdDog": {"name": "Bird dog", "detail": "À quatre pattes · bras et jambe opposés", "min": 12, "max": 12, "per": "côté", "safety": "Expire en tendant. Le dos reste plat."}, "rowAssis": {"name": "Rowing assis", "detail": "Assis sur le step face à l'espalier · barre · pieds calés", "min": 12, "max": 15, "charge": 2, "both": true, "safety": "Expire en tirant. Dos droit, le buste ne bascule pas."}, "curlB": {"name": "Curl à la barre", "detail": "Debout face à l'espalier · câbles en bas", "min": 15, "max": 20, "charge": 1, "both": true, "safety": "Expire en montant. Coudes collés au corps."}, "squatB": {"name": "Flexions barre en main", "detail": "Barre bras tendus devant les cuisses · câbles en bas", "min": 15, "max": 20, "charge": 2, "both": true, "safety": "Expire en remontant. Dos droit, sans saut."}, "pont": {"name": "Pont fessier", "detail": "Allongé sur le dos · pieds à plat", "min": 15, "max": 20, "safety": "Expire en montant. Ne cambre pas le bas du dos."}});
-Object.assign(DESC, {"rowU": {"pts": ["<b>Installation</b> : face à une colonne, poignée en main, recule jusqu'au bras tendu. Pieds décalés, genoux souples, l'autre main sur la hanche.", "<b>Mouvement</b> : tire la poignée vers la hanche, coude près du corps, omoplate serrée. Reviens lentement. Puis l'autre bras, sur l'autre colonne.", "<b>Respire</b> : expire en tirant. Le buste ne tourne pas."], "say": "Installation : face à une colonne, prends la poignée d'une main et recule jusqu'à ce que le bras soit tendu. Pieds décalés, genoux souples, l'autre main sur la hanche. Mouvement : tire la poignée vers la hanche, coude près du corps, en serrant l'omoplate. Reviens lentement jusqu'au bras tendu. Fais toutes les répétitions, puis change de bras sur l'autre colonne. Charge de départ : trois plaques. Expire en tirant."}, "revFly": {"pts": ["<b>Installation</b> : face à l'espalier, entre les colonnes. Main droite sur le câble de gauche, main gauche sur celui de droite : les câbles se croisent.", "<b>Mouvement</b> : bras presque tendus, ouvre les bras sur les côtés jusqu'à l'horizontale en serrant les omoplates, puis reviens lentement.", "<b>Respire</b> : expire en ouvrant. Très léger."], "say": "Installation : face à l'espalier, entre les deux colonnes. Prends le câble de gauche dans la main droite et celui de droite dans la main gauche : les câbles se croisent devant toi. Mouvement : bras presque tendus, ouvre les bras sur les côtés jusqu'à l'horizontale en serrant les omoplates, puis reviens lentement. C'est très bon pour le haut du dos. Charge de départ : une plaque. Expire en ouvrant les bras."}, "pallof": {"pts": ["<b>Installation</b> : de profil à une colonne, poignée tenue à deux mains contre la poitrine. Un pas de côté pour que le câble tire.", "<b>Mouvement</b> : pousse les mains droit devant toi, tiens 2 s sans laisser le buste tourner, ramène. Puis l'autre côté, sur l'autre colonne.", "<b>Respire</b> : expire en poussant. L'exercice clé du dos à moto."], "say": "Installation : place-toi de profil à une colonne, la poignée tenue à deux mains contre la poitrine. Fais un pas de côté pour que le câble tire. Pieds écartés, genoux souples, ventre serré. Mouvement : pousse les mains droit devant toi, tiens deux secondes sans laisser le buste tourner vers la colonne, puis ramène. Fais douze répétitions, puis change de côté. C'est l'exercice clé pour le dos à moto. Charge de départ : deux plaques. Expire en poussant."}, "pressC": {"pts": ["<b>Installation</b> : dos à l'espalier entre les colonnes, une poignée dans chaque main à hauteur de poitrine. Avance d'un pas, pieds décalés.", "<b>Mouvement</b> : pousse les poignées devant toi jusqu'aux bras presque tendus, puis reviens lentement, coudes à hauteur de poitrine.", "<b>Respire</b> : expire en poussant. Garde 2 à 3 répétitions en réserve."], "say": "Installation : dos à l'espalier, entre les deux colonnes, une poignée dans chaque main à hauteur de poitrine. Avance d'un pas, pieds décalés, ventre serré. Mouvement : pousse les poignées devant toi jusqu'aux bras presque tendus, puis reviens lentement, coudes à hauteur de poitrine. Charge de départ : deux plaques de chaque côté. Expire en poussant."}, "poignets": {"pts": ["<b>Installation</b> : assis sur le step, avant-bras posés sur les cuisses, mains dans le vide au-delà des genoux, haltère léger en main, paume vers le haut.", "<b>Mouvement</b> : laisse descendre l'haltère en pliant le poignet, puis remonte. Seuls les poignets bougent.", "<b>Respire</b> : expire en montant. Pour tenir le guidon sans crispation."], "say": "Installation : assieds-toi sur le step, les avant-bras posés sur les cuisses, les mains dans le vide au-delà des genoux, un haltère léger dans chaque main, paumes vers le haut. Mouvement : laisse descendre les haltères en pliant les poignets vers le bas, puis remonte en les pliant vers le haut. Seuls les poignets bougent, les avant-bras restent posés. Cela prépare les avant-bras à tenir le guidon. Expire en montant."}, "brasT": {"pts": ["<b>Installation</b> : face à l'espalier entre les colonnes, une poignée dans chaque main, bras tendus en V vers les poulies du haut. Recule d'un pas.", "<b>Mouvement</b> : bras presque tendus, descends les mains jusqu'aux hanches en abaissant les épaules, puis remonte lentement.", "<b>Respire</b> : expire en descendant les bras. Les coudes ne plient pas."], "say": "Installation : face à l'espalier, entre les deux colonnes, une poignée dans chaque main, les bras tendus en V vers les poulies du haut. Recule d'un pas, buste légèrement penché en avant. Mouvement : en gardant les bras presque tendus, descends les mains jusqu'aux hanches en abaissant les épaules, puis remonte lentement. Les coudes ne plient pas. Charge de départ : deux plaques de chaque côté. Expire en descendant les bras."}, "tirG": {"pts": ["<b>Installation</b> : à genoux sur un coussin, face à l'espalier entre les colonnes, une poignée dans chaque main, bras tendus vers le haut.", "<b>Mouvement</b> : tire les poignées vers les épaules, coudes vers le bas et les côtés, poitrine fière, puis remonte lentement.", "<b>Respire</b> : expire en tirant. Le dos reste droit."], "say": "Installation : à genoux sur un coussin, face à l'espalier, entre les deux colonnes. Une poignée dans chaque main, bras tendus vers le haut. Mouvement : tire les poignées vers les épaules, coudes qui descendent vers les côtés, poitrine fière, puis remonte lentement jusqu'aux bras tendus. Le dos reste droit, sans te pencher en arrière. Charge de départ : trois plaques de chaque côté. Expire en tirant."}, "faceP": {"pts": ["<b>Installation</b> : face à l'espalier, une poignée dans chaque main, bras tendus vers les poulies du haut, recule d'un pas.", "<b>Mouvement</b> : tire les mains vers les oreilles, coudes hauts et ouverts, omoplates serrées, puis reviens lentement.", "<b>Respire</b> : expire en tirant. Très léger, c'est la posture qui compte."], "say": "Installation : face à l'espalier, une poignée dans chaque main, les bras tendus vers les poulies du haut. Recule d'un pas. Mouvement : tire les mains vers les oreilles, coudes hauts et bien ouverts, en serrant les omoplates. Puis reviens lentement. C'est l'exercice de posture pour les longues journées à moto. Charge de départ : une plaque de chaque côté. Expire en tirant."}, "squatM": {"pts": ["<b>Installation</b> : pieds écartés comme sur les cale-pieds, mains devant toi comme sur un guidon, une main sur l'espalier si besoin.", "<b>Mouvement</b> : fléchis les genoux de 20 à 30 cm en reculant un peu les fesses, dos droit, regard loin, puis remonte. Sans saut.", "<b>Respire</b> : expire en remontant. C'est la position debout sur la moto."], "say": "Installation : pieds écartés comme sur les cale-pieds, mains devant toi comme sur un guidon. Tu peux tenir l'espalier d'une main. Mouvement : fléchis les genoux de vingt à trente centimètres en reculant un peu les fesses, le dos droit et le regard loin devant, puis remonte. C'est la position debout sur la moto en tout-terrain. Pas de saut. Expire en remontant."}, "birdDog": {"pts": ["<b>Installation</b> : à quatre pattes sur le tapis, mains sous les épaules, genoux sous les hanches, dos plat.", "<b>Mouvement</b> : tends lentement un bras devant et la jambe opposée derrière, tiens 2 s, reviens. Alterne les côtés.", "<b>Respire</b> : expire en tendant. Le dos ne se creuse pas."], "say": "Installation : à quatre pattes sur le tapis, mains sous les épaules, genoux sous les hanches, dos plat comme une table. Mouvement : tends lentement un bras devant toi et la jambe opposée derrière, tiens deux secondes, puis reviens. Change de côté. Douze de chaque côté. Le dos ne se creuse pas et le bassin ne bascule pas. C'est l'endurance du bas du dos pour la moto. Expire en tendant."}, "rowAssis": {"pts": ["<b>Installation</b> : assis sur le step face à l'espalier, pieds calés contre un barreau du bas, genoux un peu pliés, barre en mains, bras tendus.", "<b>Mouvement</b> : tire la barre vers le bas des côtes en serrant les omoplates, dos droit, puis reviens lentement bras tendus. Le buste ne bascule pas.", "<b>Respire</b> : expire en tirant. C'est ton rameur, sans la planche."], "say": "Installation : assieds-toi sur le step face à l'espalier, les pieds calés contre un barreau du bas, genoux un peu pliés. Prends la barre à deux mains, bras tendus. Mouvement : tire la barre vers le bas des côtes en serrant les omoplates, le dos droit, puis reviens lentement jusqu'aux bras tendus. Le buste ne bascule ni en avant ni en arrière. C'est ton rameur, sans la planche. Charge de départ : deux plaques de chaque côté. Expire en tirant."}, "curlB": {"pts": ["<b>Installation</b> : debout face à l'espalier, à un pas, barre en mains paumes vers le haut, bras tendus, coudes collés au corps.", "<b>Mouvement</b> : plie les coudes pour monter la barre vers la poitrine, sans balancer le buste, puis redescends en 2 s.", "<b>Respire</b> : expire en montant."], "say": "Installation : debout face à l'espalier, à un pas, la barre en mains, paumes vers le haut, bras tendus, coudes collés au corps. Mouvement : plie les coudes pour monter la barre vers la poitrine, sans balancer le buste, puis redescends en deux secondes. Charge de départ : une plaque de chaque côté. Expire en montant."}, "squatB": {"pts": ["<b>Installation</b> : debout face à l'espalier, à un pas, barre tenue bras tendus devant les cuisses, pieds écartés comme les hanches.", "<b>Mouvement</b> : fléchis les genoux en reculant les fesses, dos droit, la barre descend le long des jambes, puis remonte. Amplitude confortable, sans saut.", "<b>Respire</b> : expire en remontant. Charge légère, dos toujours droit."], "say": "Installation : debout face à l'espalier, à un pas, la barre tenue bras tendus devant les cuisses, pieds écartés comme les hanches. Mouvement : fléchis les genoux en reculant les fesses, le dos droit, la barre descend le long des jambes, puis remonte. Amplitude confortable, sans saut. C'est la force des jambes pour la moto. Charge de départ : deux plaques de chaque côté, légère. Expire en remontant."}, "pont": {"pts": ["<b>Installation</b> : allongé sur le dos sur le tapis, genoux pliés, pieds à plat écartés comme les hanches, bras le long du corps.", "<b>Mouvement</b> : pousse dans les talons pour monter le bassin jusqu'à l'alignement épaules-hanches-genoux, tiens 1 s, redescends lentement.", "<b>Respire</b> : expire en montant. Ne cambre pas le bas du dos."], "say": "Installation : allongé sur le dos sur le tapis, genoux pliés, pieds à plat écartés comme les hanches, bras le long du corps. Mouvement : pousse dans les talons pour monter le bassin jusqu'à ce que les épaules, les hanches et les genoux soient alignés. Tiens une seconde, puis redescends lentement. Ne cambre pas le bas du dos. C'est le soutien du bas du dos pour la moto. Expire en montant."}});
-const CONFIG = {"1": {"title": "Poulies à mi-hauteur", "short": "poulies à mi-hauteur", "pts": ["<b>Câbles</b> : sur les deux colonnes, fais passer le câble dans le support gris du milieu, à hauteur de poitrine.", "<b>Poignées</b> : une poignée au bout de chaque câble. Broche sur la 2e plaque de chaque côté (4 kg).", "<b>À portée</b> : step, tapis et haltères légers. Touche « Passer » quand tout est prêt."], "say": "Configuration du jour : poulies à mi-hauteur. Sur les deux colonnes, fais passer le câble dans le support gris du milieu, à hauteur de poitrine. Accroche une poignée au bout de chaque câble, et mets la broche sur la deuxième plaque de chaque côté. Prépare aussi le step, le tapis et des haltères légers. Tu as quatre minutes. Touche passer quand tout est prêt."}, "2": {"title": "Poulies en haut", "short": "poulies en haut", "pts": ["<b>Câbles</b> : sur les deux colonnes, fais passer le câble par la poulie du haut (aucun support gris).", "<b>Poignées</b> : une poignée au bout de chaque câble. Broche sur la 2e plaque de chaque côté (4 kg). Un coussin pour les genoux.", "<b>À portée</b> : step et tapis. Touche « Passer » quand tout est prêt."], "say": "Configuration du jour : poulies en haut. Sur les deux colonnes, fais passer le câble par la poulie du haut, sans passer par les supports gris. Accroche une poignée au bout de chaque câble, et mets la broche sur la deuxième plaque de chaque côté. Prépare un coussin pour les genoux, le step et le tapis. Tu as quatre minutes. Touche passer quand tout est prêt."}, "3": {"title": "Poulies en bas + barre", "short": "poulies en bas + barre", "pts": ["<b>Câbles</b> : sur les deux colonnes, fais passer le câble par la poulie du bas.", "<b>Barre</b> : accroche la barre en hêtre aux deux câbles. Broche sur la 2e plaque de chaque côté (4 kg).", "<b>À portée</b> : step contre l'espalier et tapis. Touche « Passer » quand tout est prêt."], "say": "Configuration du jour : poulies en bas, avec la barre. Sur les deux colonnes, fais passer le câble par la poulie du bas. Accroche la barre en hêtre aux deux câbles, et mets la broche sur la deuxième plaque de chaque côté. Place le step contre l'espalier et prépare le tapis. Tu as quatre minutes. Touche passer quand tout est prêt."}};
+Object.assign(EX, {"rowU": {"name": "Tirage à un bras", "detail": "Câble à mi-hauteur · face à la colonne", "min": 12, "max": 15, "per": "côté", "charge": 3, "safety": "Expire en tirant, ne bloque jamais ta respiration."}, "revFly": {"name": "Écarté inversé", "detail": "Les deux câbles croisés · bras presque tendus", "min": 15, "max": 20, "charge": 1, "safety": "Expire en ouvrant les bras. Léger."}, "pallof": {"name": "Pallof press", "detail": "Devant une colonne, de profil · câble droit sorti du mur", "min": 12, "max": 12, "per": "côté", "charge": 2, "safety": "Expire en poussant, le buste ne tourne pas."}, "pressC": {"name": "Développé à un bras", "detail": "Dos à une colonne · câble droit derrière toi", "min": 12, "max": 15, "per": "côté", "charge": 2, "safety": "Expire en poussant. Le buste ne tourne pas."}, "poignets": {"name": "Flexion des poignets", "detail": "Assis sur le step · avant-bras sur les cuisses · haltères légers", "min": 15, "max": 20, "safety": "Expire en montant. Seuls les poignets bougent."}, "brasT": {"name": "Tirage bras tendus", "detail": "Câbles en haut · mains vers les hanches", "min": 15, "max": 15, "charge": 2, "safety": "Expire en descendant les bras. Coudes presque tendus.", "both": true}, "tirG": {"name": "Tirage à genoux", "detail": "À genoux face à l'espalier · poignées vers les épaules", "min": 12, "max": 15, "charge": 3, "safety": "Expire en tirant, ne bloque jamais ta respiration.", "both": true}, "faceP": {"name": "Tirage visage", "detail": "Câbles en haut · mains vers les oreilles, coudes hauts", "min": 15, "max": 20, "charge": 1, "safety": "Expire en tirant. Léger, omoplates serrées.", "both": true}, "squatM": {"name": "Flexions moto", "detail": "Comme debout sur les cale-pieds · mains sur un guidon imaginaire", "min": 15, "max": 20, "safety": "Expire en remontant. Dos droit, sans saut."}, "birdDog": {"name": "Bird dog", "detail": "À quatre pattes · bras et jambe opposés", "min": 12, "max": 12, "per": "côté", "safety": "Expire en tendant. Le dos reste plat."}, "rowAssis": {"name": "Rowing assis", "detail": "Assis sur le step face à l'espalier · barre · pieds calés", "min": 12, "max": 15, "charge": 2, "both": true, "safety": "Expire en tirant. Dos droit, le buste ne bascule pas."}, "curlB": {"name": "Curl à la barre", "detail": "Debout face à l'espalier · câbles en bas", "min": 15, "max": 20, "charge": 1, "both": true, "safety": "Expire en montant. Coudes collés au corps."}, "squatB": {"name": "Flexions barre en main", "detail": "Barre bras tendus devant les cuisses · câbles en bas", "min": 15, "max": 20, "charge": 2, "both": true, "safety": "Expire en remontant. Dos droit, sans saut."}, "pont": {"name": "Pont fessier", "detail": "Allongé sur le dos · pieds à plat", "min": 15, "max": 20, "safety": "Expire en montant. Ne cambre pas le bas du dos."}, "row2": {"name": "Tirage deux mains", "detail": "Face à l'espalier · un grand pas en arrière · câbles presque droits", "min": 12, "max": 15, "charge": 2, "both": true, "safety": "Expire en tirant, ne bloque jamais ta respiration."}, "rowHaut": {"name": "Tirage haut", "detail": "Câbles à mi-hauteur · mains vers le visage, coudes hauts", "min": 15, "max": 20, "charge": 1, "both": true, "safety": "Expire en tirant. Léger, omoplates serrées."}, "revFlyH": {"name": "Écarté croisé en haut", "detail": "Poulies du haut · câbles croisés · bras presque tendus", "min": 15, "max": 20, "charge": 1, "both": true, "test": true, "safety": "Expire en ouvrant les bras. Si le câble se tord, touche Passer."}});
+Object.assign(DESC, {"rowU": {"pts": ["<b>Installation</b> : face à une colonne, poignée en main, recule jusqu'au bras tendu. Pieds décalés, genoux souples, l'autre main sur la hanche.", "<b>Mouvement</b> : tire la poignée vers la hanche, coude près du corps, omoplate serrée. Reviens lentement. Puis l'autre bras, sur l'autre colonne.", "<b>Respire</b> : expire en tirant. Le buste ne tourne pas."], "say": "Installation : face à une colonne, prends la poignée d'une main et recule jusqu'à ce que le bras soit tendu. Pieds décalés, genoux souples, l'autre main sur la hanche. Mouvement : tire la poignée vers la hanche, coude près du corps, en serrant l'omoplate. Reviens lentement jusqu'au bras tendu. Fais toutes les répétitions, puis change de bras sur l'autre colonne. Charge de départ : trois plaques. Expire en tirant."}, "revFly": {"pts": ["<b>Installation</b> : face à l'espalier, entre les colonnes. Main droite sur le câble de gauche, main gauche sur celui de droite : les câbles se croisent.", "<b>Mouvement</b> : bras presque tendus, ouvre les bras sur les côtés jusqu'à l'horizontale en serrant les omoplates, puis reviens lentement.", "<b>Respire</b> : expire en ouvrant. Très léger."], "say": "Installation : face à l'espalier, entre les deux colonnes. Prends le câble de gauche dans la main droite et celui de droite dans la main gauche : les câbles se croisent devant toi. Mouvement : bras presque tendus, ouvre les bras sur les côtés jusqu'à l'horizontale en serrant les omoplates, puis reviens lentement. C'est très bon pour le haut du dos. Charge de départ : une plaque. Expire en ouvrant les bras."}, "pallof": {"pts": ["<b>Installation</b> : debout devant une colonne, à un grand pas : le câble sort droit du mur. Tourne-toi d'un quart de tour, poignée à deux mains contre la poitrine.", "<b>Mouvement</b> : pousse les mains droit devant toi, tiens 2 s sans laisser le buste tourner, ramène. Puis l'autre côté, sur l'autre colonne.", "<b>Respire</b> : expire en poussant. L'exercice clé du dos à moto."], "say": "Installation : debout devant une colonne, à un grand pas, pour que le câble sorte droit du mur. Tourne-toi d'un quart de tour, la poignée tenue à deux mains contre la poitrine. Pieds écartés, genoux souples, ventre serré. Mouvement : pousse les mains droit devant toi, tiens deux secondes sans laisser le buste tourner, puis ramène. Fais douze répétitions, puis change de côté sur l'autre colonne. C'est l'exercice clé pour le dos à moto. Charge de départ : deux plaques. Expire en poussant."}, "pressC": {"pts": ["<b>Installation</b> : dos à une colonne, à un grand pas, poignée dans une main à hauteur de poitrine, câble droit derrière toi. Pieds décalés.", "<b>Mouvement</b> : pousse la poignée devant toi jusqu'au bras presque tendu, reviens lentement. Puis l'autre bras, dos à l'autre colonne.", "<b>Respire</b> : expire en poussant. Le buste ne tourne pas."], "say": "Installation : dos à une colonne, à un grand pas, la poignée dans une main à hauteur de poitrine, le câble droit derrière toi. Pieds décalés, ventre serré. Mouvement : pousse la poignée devant toi jusqu'au bras presque tendu, puis reviens lentement. Le buste ne tourne pas. Fais toutes les répétitions, puis change de bras, dos à l'autre colonne. Charge de départ : deux plaques. Expire en poussant."}, "poignets": {"pts": ["<b>Installation</b> : assis sur le step, avant-bras posés sur les cuisses, mains dans le vide au-delà des genoux, haltère léger en main, paume vers le haut.", "<b>Mouvement</b> : laisse descendre l'haltère en pliant le poignet, puis remonte. Seuls les poignets bougent.", "<b>Respire</b> : expire en montant. Pour tenir le guidon sans crispation."], "say": "Installation : assieds-toi sur le step, les avant-bras posés sur les cuisses, les mains dans le vide au-delà des genoux, un haltère léger dans chaque main, paumes vers le haut. Mouvement : laisse descendre les haltères en pliant les poignets vers le bas, puis remonte en les pliant vers le haut. Seuls les poignets bougent, les avant-bras restent posés. Cela prépare les avant-bras à tenir le guidon. Expire en montant."}, "brasT": {"pts": ["<b>Installation</b> : face à l'espalier entre les colonnes, une poignée dans chaque main, bras tendus en V vers les poulies du haut. Recule d'un pas.", "<b>Mouvement</b> : bras presque tendus, descends les mains jusqu'aux hanches en abaissant les épaules, puis remonte lentement.", "<b>Respire</b> : expire en descendant les bras. Les coudes ne plient pas."], "say": "Installation : face à l'espalier, entre les deux colonnes, une poignée dans chaque main, les bras tendus en V vers les poulies du haut. Recule d'un pas, buste légèrement penché en avant. Mouvement : en gardant les bras presque tendus, descends les mains jusqu'aux hanches en abaissant les épaules, puis remonte lentement. Les coudes ne plient pas. Charge de départ : deux plaques de chaque côté. Expire en descendant les bras."}, "tirG": {"pts": ["<b>Installation</b> : à genoux sur un coussin, face à l'espalier entre les colonnes, une poignée dans chaque main, bras tendus vers le haut.", "<b>Mouvement</b> : tire les poignées vers les épaules, coudes vers le bas et les côtés, poitrine fière, puis remonte lentement.", "<b>Respire</b> : expire en tirant. Le dos reste droit."], "say": "Installation : à genoux sur un coussin, face à l'espalier, entre les deux colonnes. Une poignée dans chaque main, bras tendus vers le haut. Mouvement : tire les poignées vers les épaules, coudes qui descendent vers les côtés, poitrine fière, puis remonte lentement jusqu'aux bras tendus. Le dos reste droit, sans te pencher en arrière. Charge de départ : trois plaques de chaque côté. Expire en tirant."}, "faceP": {"pts": ["<b>Installation</b> : face à l'espalier, une poignée dans chaque main, bras tendus vers les poulies du haut, recule d'un pas.", "<b>Mouvement</b> : tire les mains vers les oreilles, coudes hauts et ouverts, omoplates serrées, puis reviens lentement.", "<b>Respire</b> : expire en tirant. Très léger, c'est la posture qui compte."], "say": "Installation : face à l'espalier, une poignée dans chaque main, les bras tendus vers les poulies du haut. Recule d'un pas. Mouvement : tire les mains vers les oreilles, coudes hauts et bien ouverts, en serrant les omoplates. Puis reviens lentement. C'est l'exercice de posture pour les longues journées à moto. Charge de départ : une plaque de chaque côté. Expire en tirant."}, "squatM": {"pts": ["<b>Installation</b> : pieds écartés comme sur les cale-pieds, mains devant toi comme sur un guidon, une main sur l'espalier si besoin.", "<b>Mouvement</b> : fléchis les genoux de 20 à 30 cm en reculant un peu les fesses, dos droit, regard loin, puis remonte. Sans saut.", "<b>Respire</b> : expire en remontant. C'est la position debout sur la moto."], "say": "Installation : pieds écartés comme sur les cale-pieds, mains devant toi comme sur un guidon. Tu peux tenir l'espalier d'une main. Mouvement : fléchis les genoux de vingt à trente centimètres en reculant un peu les fesses, le dos droit et le regard loin devant, puis remonte. C'est la position debout sur la moto en tout-terrain. Pas de saut. Expire en remontant."}, "birdDog": {"pts": ["<b>Installation</b> : à quatre pattes sur le tapis, mains sous les épaules, genoux sous les hanches, dos plat.", "<b>Mouvement</b> : tends lentement un bras devant et la jambe opposée derrière, tiens 2 s, reviens. Alterne les côtés.", "<b>Respire</b> : expire en tendant. Le dos ne se creuse pas."], "say": "Installation : à quatre pattes sur le tapis, mains sous les épaules, genoux sous les hanches, dos plat comme une table. Mouvement : tends lentement un bras devant toi et la jambe opposée derrière, tiens deux secondes, puis reviens. Change de côté. Douze de chaque côté. Le dos ne se creuse pas et le bassin ne bascule pas. C'est l'endurance du bas du dos pour la moto. Expire en tendant."}, "rowAssis": {"pts": ["<b>Installation</b> : assis sur le step face à l'espalier, pieds calés contre un barreau du bas, genoux un peu pliés, barre en mains, bras tendus.", "<b>Mouvement</b> : tire la barre vers le bas des côtes en serrant les omoplates, dos droit, puis reviens lentement bras tendus. Le buste ne bascule pas.", "<b>Respire</b> : expire en tirant. C'est ton rameur, sans la planche."], "say": "Installation : assieds-toi sur le step face à l'espalier, les pieds calés contre un barreau du bas, genoux un peu pliés. Prends la barre à deux mains, bras tendus. Mouvement : tire la barre vers le bas des côtes en serrant les omoplates, le dos droit, puis reviens lentement jusqu'aux bras tendus. Le buste ne bascule ni en avant ni en arrière. C'est ton rameur, sans la planche. Charge de départ : deux plaques de chaque côté. Expire en tirant."}, "curlB": {"pts": ["<b>Installation</b> : debout face à l'espalier, à un pas, barre en mains paumes vers le haut, bras tendus, coudes collés au corps.", "<b>Mouvement</b> : plie les coudes pour monter la barre vers la poitrine, sans balancer le buste, puis redescends en 2 s.", "<b>Respire</b> : expire en montant."], "say": "Installation : debout face à l'espalier, à un pas, la barre en mains, paumes vers le haut, bras tendus, coudes collés au corps. Mouvement : plie les coudes pour monter la barre vers la poitrine, sans balancer le buste, puis redescends en deux secondes. Charge de départ : une plaque de chaque côté. Expire en montant."}, "squatB": {"pts": ["<b>Installation</b> : debout face à l'espalier, à un pas, barre tenue bras tendus devant les cuisses, pieds écartés comme les hanches.", "<b>Mouvement</b> : fléchis les genoux en reculant les fesses, dos droit, la barre descend le long des jambes, puis remonte. Amplitude confortable, sans saut.", "<b>Respire</b> : expire en remontant. Charge légère, dos toujours droit."], "say": "Installation : debout face à l'espalier, à un pas, la barre tenue bras tendus devant les cuisses, pieds écartés comme les hanches. Mouvement : fléchis les genoux en reculant les fesses, le dos droit, la barre descend le long des jambes, puis remonte. Amplitude confortable, sans saut. C'est la force des jambes pour la moto. Charge de départ : deux plaques de chaque côté, légère. Expire en remontant."}, "pont": {"pts": ["<b>Installation</b> : allongé sur le dos sur le tapis, genoux pliés, pieds à plat écartés comme les hanches, bras le long du corps.", "<b>Mouvement</b> : pousse dans les talons pour monter le bassin jusqu'à l'alignement épaules-hanches-genoux, tiens 1 s, redescends lentement.", "<b>Respire</b> : expire en montant. Ne cambre pas le bas du dos."], "say": "Installation : allongé sur le dos sur le tapis, genoux pliés, pieds à plat écartés comme les hanches, bras le long du corps. Mouvement : pousse dans les talons pour monter le bassin jusqu'à ce que les épaules, les hanches et les genoux soient alignés. Tiens une seconde, puis redescends lentement. Ne cambre pas le bas du dos. C'est le soutien du bas du dos pour la moto. Expire en montant."}, "row2": {"pts": ["<b>Installation</b> : face à l'espalier, une poignée dans chaque main. Recule d'un grand pas : les câbles doivent sortir presque droits du mur (± 30°).", "<b>Mouvement</b> : tire les deux poignées vers le bas des côtes, coudes le long du corps, omoplates serrées, puis reviens bras tendus.", "<b>Respire</b> : expire en tirant. Pieds décalés, genoux souples."], "say": "Installation : face à l'espalier, une poignée dans chaque main. Recule d'un grand pas, pour que les câbles sortent presque droits du mur. Pieds décalés, genoux souples. Mouvement : tire les deux poignées vers le bas des côtes, coudes le long du corps, en serrant les omoplates, puis reviens lentement bras tendus. Charge de départ : deux plaques de chaque côté. Expire en tirant."}, "rowHaut": {"pts": ["<b>Installation</b> : même position, face à l'espalier, un grand pas en arrière, une poignée dans chaque main.", "<b>Mouvement</b> : tire les mains vers le visage, coudes hauts à hauteur d'épaules, omoplates serrées, puis reviens lentement.", "<b>Respire</b> : expire en tirant. Léger : c'est la posture du motard."], "say": "Installation : même position, face à l'espalier, un grand pas en arrière, une poignée dans chaque main. Mouvement : tire les mains vers le visage, coudes hauts à hauteur des épaules, en serrant les omoplates, puis reviens lentement. C'est l'exercice de posture pour la moto. Charge de départ : une plaque de chaque côté. Expire en tirant."}, "revFlyH": {"pts": ["<b>À tester</b> : face à l'espalier entre les colonnes, main droite sur le câble de gauche, main gauche sur celui de droite : les câbles se croisent devant toi, en hauteur.", "<b>Mouvement</b> : bras presque tendus, ouvre les bras en arc de cercle, en haut et sur les côtés, en serrant les omoplates, puis reviens lentement.", "<b>Si le câble frotte ou se tord dans la poulie</b> : touche « Passer » et signale-le au coach."], "say": "Exercice à tester. Face à l'espalier, entre les deux colonnes, prends le câble de gauche dans la main droite et celui de droite dans la main gauche : les câbles se croisent devant toi, en hauteur. Mouvement : bras presque tendus, ouvre les bras en arc de cercle, en haut et sur les côtés, en serrant les omoplates, puis reviens lentement. Si le câble frotte ou se tord dans la poulie, touche passer, et signale-le au coach. Charge de départ : une plaque de chaque côté. Expire en ouvrant les bras."}});
+const CONFIG = {"1": {"title": "Poulies à mi-hauteur", "short": "tirages à mi-hauteur", "pts": ["<b>Câbles</b> : sur les deux colonnes, fais passer le câble dans le support gris du milieu, à hauteur de poitrine.", "<b>Poignées</b> : une poignée au bout de chaque câble. Broche sur la 2e plaque de chaque côté (4 kg).", "<b>Règle</b> : le câble sort à peu près droit du mur (± 30°), jamais croisé ni tiré de côté. Step, tapis et haltères à portée."], "say": "Configuration du jour : poulies à mi-hauteur, pour les tirages. Sur les deux colonnes, fais passer le câble dans le support gris du milieu, à hauteur de poitrine. Accroche une poignée au bout de chaque câble, et mets la broche sur la deuxième plaque de chaque côté. Règle importante : le câble doit toujours sortir à peu près droit du mur, jamais croisé ni tiré de côté. Prépare aussi le step, le tapis et des haltères légers. Touche passer quand tout est prêt."}, "2": {"title": "Poulies en haut", "short": "poulies en haut", "pts": ["<b>Câbles</b> : sur les deux colonnes, fais passer le câble par la poulie du haut (aucun support gris).", "<b>Poignées</b> : une poignée au bout de chaque câble. Broche sur la 2e plaque de chaque côté (4 kg). Un coussin pour les genoux.", "<b>À portée</b> : step et tapis. Touche « Passer » quand tout est prêt."], "say": "Configuration du jour : poulies en haut. Sur les deux colonnes, fais passer le câble par la poulie du haut, sans passer par les supports gris. Accroche une poignée au bout de chaque câble, et mets la broche sur la deuxième plaque de chaque côté. Prépare un coussin pour les genoux, le step et le tapis. Tu as quatre minutes. Touche passer quand tout est prêt."}, "3": {"title": "Poulies en bas + barre", "short": "poulies en bas + barre", "pts": ["<b>Câbles</b> : sur les deux colonnes, fais passer le câble par la poulie du bas.", "<b>Barre</b> : accroche la barre en hêtre aux deux câbles. Broche sur la 2e plaque de chaque côté (4 kg).", "<b>À portée</b> : step contre l'espalier et tapis. Touche « Passer » quand tout est prêt."], "say": "Configuration du jour : poulies en bas, avec la barre. Sur les deux colonnes, fais passer le câble par la poulie du bas. Accroche la barre en hêtre aux deux câbles, et mets la broche sur la deuxième plaque de chaque côté. Place le step contre l'espalier et prépare le tapis. Tu as quatre minutes. Touche passer quand tout est prêt."}};
 const kgPlate = () => +PROG.plaque_kg || 2;
 const platesTxt = (n, both) => `${n} plaque${n > 1 ? 's' : ''} (${n * kgPlate()} kg)${both ? ' de chaque côté' : ''}`;
 const PLANS = {
   A: [['tirageH', 3], ['pompesI', 3], ['tirageV', 2], ['curl', 2], ['planche', 3], ['mollets', 2]],
   B: [['pompes', 3], ['dips', 3], ['elev', 3], ['triceps', 2], ['fentes', 2], ['deadbug', 2], ['mollets', 2]],
-  C1: [['rowU', 3], ['revFly', 2], ['pallof', 2], ['pressC', 2], ['poignets', 2], ['mollets', 2]],   // espalier, poulies à mi-hauteur
-  C2: [['brasT', 2], ['tirG', 3], ['faceP', 2], ['squatM', 2], ['birdDog', 2], ['mollets', 2]],     // espalier, poulies en haut
+  C1: [['rowU', 2], ['row2', 2], ['rowHaut', 2], ['pallof', 2], ['pressC', 2], ['poignets', 2], ['mollets', 2]],   // espalier, tirages à mi-hauteur, câble dans l'axe ± 30°
+  C2: [['brasT', 2], ['tirG', 3], ['revFlyH', 2], ['faceP', 2], ['squatM', 2], ['birdDog', 2], ['mollets', 2]],   // revFlyH : croisement à tester     // espalier, poulies en haut
   C3: [['rowAssis', 3], ['curlB', 2], ['squatB', 2], ['pont', 2], ['mollets', 2]],                  // espalier, poulies en bas + barre (remplace le rameur)
 };
 const SESS = {
@@ -505,11 +520,52 @@ const SESS = {
   C: { name: 'Séance C', sub: 'Espalier : câbles et poulies', mat: 'espalier Artimex (2 poignées ou la barre), step, tapis, haltères légers' },
   I: { name: 'Séance intensité', sub: '5 × 2 min de montées de step', mat: 'step' },
   S: { name: 'Séance du soir', sub: 'Respiration 4 s / 6 s puis étirements libres', mat: 'tapis' },
-  M: { name: 'Marche 30 min', sub: 'Allure confortable', mat: 'chaussures, dehors ou sur place' },
+  M: { name: 'Marche', sub: 'Allure confortable', mat: 'chaussures, dehors ou sur place' },
+  V: { name: 'Home trainer', sub: 'Vélo à la puissance (watts)', mat: 'home trainer, bidon, serviette' },
+  T: { name: 'Sortie VTT', sub: 'Sortie extérieure', mat: 'VTT, casque, bidon' },
   N: { name: 'Sauna infrarouge', sub: 'À noter en sortant du sauna', mat: 'serviette, eau' },
   L: { name: 'Séance libre', sub: 'Hors programme, selon le temps disponible', mat: 'espalier, step, haltères légers, ballon, tapis' },
 };
-const LIBRE_MIN = [10, 20, 30, 40];
+const LIBRE_MIN = [10, 15, 20, 30, 40];
+/* Home trainer : zones calculées à partir de la puissance maximale du test d'effort (programme.json › velo.pmax_w).
+   Jamais au-delà de 88 % de ce maximum. Tempo et fractionné seulement si programme.json › intensite = true. */
+const pmax = () => +((PROG.velo || {}).pmax_w) || 120;
+const ZONES = { recup: [.45, .5], endu: [.55, .65], tempo: [.7, .75], effort: [.8, .88] };
+const zoneW = k => ZONES[k].map(x => Math.round(pmax() * x / 5) * 5);
+const zoneTxt = k => { const [a, b] = zoneW(k); return `${a} à ${b} watts`; };
+const zoneDisp = k => { const [a, b] = zoneW(k); return `${a}-${b} W`; };
+const VELO = {
+  recup: { name: 'Vélo récupération', mins: [20] },
+  endu: { name: 'Vélo endurance', mins: [30, 45, 60] },
+  tempo: { name: 'Vélo tempo', mins: [45], dur: true },
+  frac: { name: 'Vélo fractionné', mins: [40], dur: true },
+};
+function veloSteps(steps, v, min) {
+  const seg = (k, title, label, dur, say, cues, cls) => steps.push({ kind: 'timed', cls: cls || '', log: title, label, title, dur, say, cues, ill: 'velo',
+    target: zoneDisp(k), detail: 'Cadence 80 à 90 tr/min · ' + (k === 'effort' ? 'effort soutenu, sans bloquer' : k === 'tempo' ? 'effort modéré' : 'tu peux parler'),
+    safety: 'Respire amplement, ne bloque jamais ta respiration.' });
+  const every10 = (n, k) => Array.from({ length: Math.floor((n - 1) / 10) }, (_, i) => ({ at: (i + 1) * 600, say: `${(i + 1) * 10} minutes. Reste entre ${zoneTxt(k)}. Bois une gorgée.` }));
+  if (v === 'recup') {
+    seg('recup', 'Pédalage souple', 'Récupération', min * 60, `Récupération, ${min} minutes. Pédale souple, ${zoneTxt('recup')}.`, every10(min, 'recup'));
+    return;
+  }
+  seg('recup', 'Échauffement', 'Échauffement', v === 'endu' ? 300 : 600, `Échauffement. Pédale souple, ${zoneTxt('recup')}, cadence quatre-vingts à quatre-vingt-dix.`, [], 'is-warm');
+  if (v === 'endu') {
+    const n = min - 10;
+    seg('endu', 'Endurance', `Endurance · ${n} min`, n * 60, `Endurance, ${n} minutes. Cible : ${zoneTxt('endu')}. Tu dois pouvoir parler.`, every10(n, 'endu'));
+  } else if (v === 'tempo') {
+    for (let b = 1; b <= 3; b++) {
+      seg('tempo', 'Tempo', `Bloc ${b} sur 3`, 480, `Bloc ${b} sur 3. Tempo, huit minutes, ${zoneTxt('tempo')}. Expire, ne bloque jamais ta respiration.`, [{ at: 240, say: 'Mi-bloc. Respire.' }]);
+      if (b < 3) seg('recup', 'Récupération', 'Récupération', 240, `Récupération, quatre minutes, ${zoneTxt('recup')}.`, [], 'is-rest');
+    }
+  } else if (v === 'frac') {
+    for (let b = 1; b <= 5; b++) {
+      seg('effort', 'Effort', `Bloc ${b} sur 5`, 120, `Bloc ${b} sur 5. Deux minutes, ${zoneTxt('effort')}. Jamais plus. Expire, ne bloque jamais ta respiration.`, [{ at: 60, say: 'Une minute. Respire.' }, { at: 110, say: 'Dix secondes.' }]);
+      seg('recup', 'Récupération', 'Récupération', 120, `Récupération, deux minutes, ${zoneTxt('recup')}.`, [], 'is-rest');
+    }
+  }
+  seg('recup', 'Retour au calme', 'Retour au calme', 300, `Retour au calme, cinq minutes. Pédale souple, ${zoneTxt('recup')}.`, [], 'is-rest');
+}
 const saunaMin = () => Math.max(5, Math.min(60, +PROG.sauna.duree_min || 25));
 
 function repsText(e) {
@@ -548,14 +604,14 @@ function configStep(steps, cfg) {
 function watchStep(steps, kind) {
   steps.push({ kind: 'timed', cls: 'is-watch', nolog: true, ill: 'watch', label: 'Avant de commencer', title: "Lance l'Apple Watch", detail: WATCH[kind][0], dur: 20, say: WATCH[kind][1] });
 }
-function pushSets(steps, plan) {
-  steps.push({ kind: 'rest', dur: Math.max(60, PROG.repos_exercices_s), prep: true });
+function pushSets(steps, plan, express) {
+  steps.push({ kind: 'rest', dur: express ? 30 : Math.max(60, PROG.repos_exercices_s), prep: true, short: !!express });
   plan.forEach(([id, sets], ei) => {
     const e = EX[id];
     for (let s = 1; s <= sets; s++) {
       steps.push({ kind: 'work', e, id, set: s, sets, exIndex: ei + 1, exCount: plan.length, dur: workDur(e), log: e.name });
       const last = ei === plan.length - 1 && s === sets;
-      if (!last) steps.push({ kind: 'rest', dur: s < sets ? PROG.repos_series_s : PROG.repos_exercices_s });
+      if (!last) steps.push({ kind: 'rest', dur: s < sets || express ? PROG.repos_series_s : PROG.repos_exercices_s, short: !!express && s === sets });
     }
   });
 }
@@ -563,15 +619,16 @@ function pushSets(steps, plan) {
    Toujours : échauffement 3 min + mollets excentriques 2 × 15. On ajoute des séries sans dépasser le programme. */
 function librePlan(minutes) {
   const first = nextForce() === 'B' ? 'B' : 'A', second = first === 'A' ? 'B' : 'A';
-  // écran Apple Watch (20 s) + échauffement + installation + mollets (2 séries + repos)
-  let budget = minutes * 60 - 20 - 180 - Math.max(60, PROG.repos_exercices_s) - (2 * workDur(EX.mollets) + PROG.repos_series_s);
+  // écran Apple Watch (20 s) + échauffement + installation + mollets (2 séries + repos) ; express (≤ 20 min) : installation et transitions courtes
+  const express = minutes <= 20, trans = express ? PROG.repos_series_s : PROG.repos_exercices_s;
+  let budget = minutes * 60 - 20 - 180 - (express ? 30 : Math.max(60, PROG.repos_exercices_s)) - (2 * workDur(EX.mollets) + PROG.repos_series_s);
   const counts = {}, order = [];
   [first, second].forEach(sess => {
     const pool = PLANS[sess].filter(([id]) => id !== 'mollets');
     for (let pass = 1; pass <= 3; pass++) pool.forEach(([id, sets]) => {
       const c = counts[id] || 0;
       if (c >= sets || c !== pass - 1) return;
-      const cost = workDur(EX[id]) + (c === 0 ? PROG.repos_exercices_s : PROG.repos_series_s);
+      const cost = workDur(EX[id]) + (c === 0 ? trans : PROG.repos_series_s);
       if (cost <= budget) { budget -= cost; counts[id] = c + 1; if (!c) order.push(id); }
     });
   });
@@ -584,7 +641,7 @@ function buildSteps(type) {
     const cfg = base === 'C' ? nextConfigC() : +base[1];
     watchStep(steps, 'force'); configStep(steps, cfg); warmup(steps, 3); pushSets(steps, PLANS['C' + cfg]);
   }
-  else if (/^L\d+$/.test(base)) { watchStep(steps, 'force'); warmup(steps, 3); pushSets(steps, librePlan(+base.slice(1))); }
+  else if (/^L\d+$/.test(base)) { const m = +base.slice(1); watchStep(steps, 'force'); warmup(steps, 3); pushSets(steps, librePlan(m), m <= 20); }
   else if (base === 'I') {
     const lieu = lieuArg || 'dedans';
     if (lieu === 'dedans') {
@@ -614,15 +671,20 @@ function buildSteps(type) {
     steps.push({ kind: 'breath', dur: 300, log: 'Respiration 4-6' });
     steps.push({ kind: 'timed', cls: 'is-breath', log: 'Étirements libres', label: 'Étirements', title: 'Étirements libres', detail: 'Sans forcer · respiration lente · pense aux mollets', dur: 240, say: 'Étirements libres, quatre minutes. Sans forcer, respire lentement.' });
   }
+  else if (base === 'V') {
+    const [, v = 'endu', m] = String(type).split(':'), min = +m || VELO[v].mins[0];
+    watchStep(steps, 'veloInt'); veloSteps(steps, v, min);
+    if (min >= 30) pushSets(steps, [['mollets', 2]], true);          // mollets excentriques en fin de séance
+  }
   else if (base === 'M') {
-    const lieu = lieuArg || 'dehors';
+    const lieu = lieuArg || 'dehors', min = +String(type).split(':')[2] || 30;
     watchStep(steps, lieu === 'dehors' ? 'marcheExt' : lieu === 'velo' ? 'veloInt' : 'marcheInt');
     if (lieu === 'velo')
       steps.push({ kind: 'timed', cls: '', log: 'Vélo', label: 'Vélo', title: 'Vélo 30 min', detail: 'Résistance légère · tu peux parler en pédalant', dur: 1800, say: 'Vélo, trente minutes, résistance légère. Tu dois pouvoir parler.',
         cues: [{ at: 600, say: 'Dix minutes.' }, { at: 1200, say: 'Vingt minutes.' }, { at: 1740, say: 'Plus qu’une minute.' }] });
     else
-      steps.push({ kind: 'timed', cls: '', log: 'Marche', label: 'Marche', title: 'Marche 30 min', detail: lieu === 'dehors' ? 'Dehors · allure confortable · respiration aisée' : 'Sur place ou dans la maison · allure confortable', dur: 1800, say: 'Marche, trente minutes, allure confortable.',
-        cues: [{ at: 600, say: 'Dix minutes.' }, { at: 1200, say: 'Vingt minutes.' }, { at: 1740, say: 'Plus qu’une minute.' }] });
+      steps.push({ kind: 'timed', cls: '', log: 'Marche', label: 'Marche', title: `Marche ${min} min`, detail: lieu === 'dehors' ? 'Dehors · allure confortable · respiration aisée' : 'Sur place ou dans la maison · allure confortable', dur: min * 60, say: `Marche, ${min} minutes, allure confortable.`,
+        cues: Array.from({ length: min / 10 - 1 }, (_, i) => ({ at: (i + 1) * 600, say: `${(i + 1) * 10} minutes.` })).concat([{ at: min * 60 - 60, say: 'Plus qu’une minute.' }]) });
   }
   return steps;
 }
@@ -689,11 +751,22 @@ const ILL = {
       x: cab(26, 60, 128, 84) + cab(214, 60, 112, 84) + label(70, 150, 'câbles croisés') }),
     b: fig({ front: 1, h: [120, 45], n: [120, 58], p: [120, 105], a1: [[148, 62], [176, 64]], a2: [[92, 62], [64, 64]], l1: [[113, 135], [110, 165]], l2: [[127, 135], [130, 165]],
       x: cab(26, 60, 176, 64) + cab(214, 60, 64, 64) }) },
+  revFlyH: { props: colL(-6) + colR(-6) + floor(),
+    a: fig({ front: 1, h: [120, 45], n: [120, 58], p: [120, 105], a1: [[108, 70], [130, 74]], a2: [[132, 70], [110, 74]], l1: [[113, 135], [110, 165]], l2: [[127, 135], [130, 165]],
+      x: cab(26, -6, 130, 74) + cab(214, -6, 110, 74) + label(60, 150, 'à tester') }),
+    b: fig({ front: 1, h: [120, 45], n: [120, 58], p: [120, 105], a1: [[146, 50], [172, 40]], a2: [[94, 50], [68, 40]], l1: [[113, 135], [110, 165]], l2: [[127, 135], [130, 165]],
+      x: cab(26, -6, 172, 40) + cab(214, -6, 68, 40) + label(60, 150, 'à tester') }) },
   pallof: { props: '<rect class="pf" x="96" y="-18" width="48" height="16" rx="4"/><circle class="pul" cx="120" cy="0" r="7"/>' + label(4, 40, 'vue de') + label(4, 60, 'dessus'),
     a: '<polyline class="fig" points="104,70 104,110"/><polyline class="fig" points="104,70 124,82 140,90"/><polyline class="fig far" points="104,110 124,98 140,90"/><circle class="hd" cx="112" cy="90" r="11"/>'
       + cab(120, 0, 140, 90) + handle(140, 90),
     b: '<polyline class="fig" points="104,70 140,84 176,90"/><polyline class="fig far" points="104,110 140,96 176,90"/><polyline class="fig" points="104,70 104,110"/><circle class="hd" cx="112" cy="90" r="11"/>'
       + cab(120, 0, 176, 90) + handle(176, 90) + arrow(150, 130, 190, 130) + label(132, 165, 'buste fixe') },
+  row2: { props: colR(70) + floor(),
+    a: fig({ h: [112, 45], n: [112, 58], p: [108, 105], a1: [[140, 66], [168, 70]], a2: [[138, 68], [166, 72]], l1: [[124, 135], [134, 165]], l2: [[100, 136], [90, 165]], x: cab(214, 70, 168, 70) + handle(168, 70) + label(4, 0, 'deux mains') }),
+    b: fig({ h: [110, 45], n: [110, 58], p: [108, 105], a1: [[86, 74], [112, 80]], a2: [[88, 76], [114, 82]], l1: [[124, 135], [134, 165]], l2: [[100, 136], [90, 165]], x: cab(214, 70, 112, 80) + handle(112, 80) + arrow(170, 100, 140, 100) + label(4, 0, 'deux mains') }) },
+  rowHaut: { props: colR(70) + floor(),
+    a: fig({ h: [112, 45], n: [112, 58], p: [108, 105], a1: [[140, 64], [168, 70]], a2: [[138, 66], [166, 72]], l1: [[124, 135], [134, 165]], l2: [[100, 136], [90, 165]], x: cab(214, 70, 168, 70) + handle(168, 70) }),
+    b: fig({ h: [110, 45], n: [110, 58], p: [108, 105], a1: [[86, 50], [114, 44]], a2: [[88, 52], [116, 46]], l1: [[124, 135], [134, 165]], l2: [[100, 136], [90, 165]], x: cab(214, 70, 114, 44) + handle(114, 44) + label(4, 0, 'coudes hauts') }) },
   pressC: { props: colL(68) + floor(),
     a: fig({ h: [112, 45], n: [112, 58], p: [110, 105], a1: [[90, 74], [118, 70]], a2: [[92, 76], [120, 72]], l1: [[128, 135], [136, 165]], l2: [[100, 136], [92, 165]], x: cab(26, 68, 118, 70) + handle(118, 70) }),
     b: fig({ h: [114, 45], n: [114, 58], p: [110, 105], a1: [[138, 68], [164, 68]], a2: [[136, 70], [162, 70]], l1: [[128, 135], [136, 165]], l2: [[100, 136], [92, 165]], x: cab(26, 68, 164, 68) + handle(164, 68) + arrow(180, 100, 210, 100) }) },
@@ -770,6 +843,11 @@ const ILL = {
   step: { props: step(130, 135, 72, 31) + floor(),
     a: fig({ h: [112, 45], n: [112, 58], p: [112, 105], a1: [[115, 30], [118, 6]], a2: [[109, 30], [106, 6]], l1: [[142, 112], [150, 135]], l2: [[111, 135], [110, 165]] }),
     b: fig({ h: [165, 15], n: [165, 28], p: [165, 75], a1: [[168, 2], [171, -16]], a2: [[162, 2], [159, -16]], l1: [[166, 105], [168, 135]], l2: [[163, 105], [162, 135]], x: label(20, 40, 'pied entier') }) },
+  velo: { props: '<line class="pr" x1="60" y1="166" x2="190" y2="166" style="stroke-width:8"/><polygon class="pf" points="150,166 170,128 190,166"/>'
+      + '<circle cx="80" cy="132" r="32" fill="none" stroke="#6f93bd" stroke-width="5"/><circle cx="170" cy="132" r="14" fill="#1d3147" stroke="#6f93bd" stroke-width="4"/>'
+      + '<polyline class="pr" points="80,132 112,86 160,80 170,132 112,132 80,132" style="stroke-width:5"/><line class="pr" x1="160" y1="80" x2="168" y2="66" style="stroke-width:5"/>',
+    a: fig({ h: [134, 30], n: [130, 44], p: [112, 84], a1: [[150, 58], [168, 66]], a2: [[148, 60], [166, 68]], l1: [[132, 110], [118, 140]], l2: [[128, 108], [104, 120]] }),
+    b: fig({ h: [134, 30], n: [130, 44], p: [112, 84], a1: [[150, 58], [168, 66]], a2: [[148, 60], [166, 68]], l1: [[130, 108], [104, 120]], l2: [[132, 110], [118, 140]], x: label(4, 0, 'cadence 80-90') }) },
   watch: { props: '<rect class="pf" x="96" y="-6" width="48" height="26" rx="6"/><rect class="pf" x="96" y="126" width="48" height="30" rx="6"/>'
       + '<rect x="82" y="16" width="76" height="112" rx="22" fill="#0d141c" stroke="#f5f7fa" stroke-width="6"/>',
     a: '<polygon class="ah" points="110,50 110,94 146,72"/>' + '<rect x="160" y="50" width="8" height="22" rx="3" fill="#6f93bd"/>' },
@@ -1009,6 +1087,7 @@ function weekStats(mon) {
   const end = addDays(mon, 7), h = doneHist().filter(x => { const t = parseLocal(x.d); return t >= mon && t < end; });
   return { force: h.filter(x => isForce(x.t)).length, libre: h.filter(x => x.t === 'L').length, sauna: h.filter(x => x.t === 'N').length,
     soir: new Set(h.filter(x => x.t === 'S').map(x => x.d)).size, marche: h.filter(x => x.t === 'M').length, inten: h.filter(x => x.t === 'I').length,
+    cardio: h.filter(x => ['M', 'V', 'T', 'I'].includes(x.t)).reduce((a, x) => a + (+x.min || 0), 0),
     min: h.reduce((a, x) => a + (+x.min || 0), 0), n: h.length };
 }
 function forcePlannedUpTo(d) {      // nombre de jours "force" du lundi jusqu'à d inclus
@@ -1016,79 +1095,136 @@ function forcePlannedUpTo(d) {      // nombre de jours "force" du lundi jusqu'à
 }
 
 /* ---------------- Rendu de l'accueil ---------------- */
-function renderAll() { renderTop(); renderPlan(); renderTomorrow(); renderBilan(); renderWeather(); renderSettings(); orderCards(); }
+function renderAll() { renderTop(); renderTiles(); renderTomorrow(); renderBilan(); renderWeather(); renderSettings(); orderCards(); }
 function renderTop() { const n = now(); $('#todayLbl').textContent = `${JOURS[n.getDay()]} ${n.getDate()} ${MOIS[n.getMonth()]}`; }
 function orderCards() {           // le soir, « Demain » passe en premier
   const L = $('#colL'), t = $('#tomorrowCard');
-  if (now().getHours() >= 18) L.prepend(t); else L.insertBefore(t, $('#bilanCard'));
+  if (t.parentNode !== L || L.firstElementChild !== t) L.prepend(t);
 }
 function exListHtml(type) {
   const key = type === 'C' ? 'C' + nextConfigC() : type;
   return '<ul class="exlist">' + PLANS[key].map(([id, s]) => `<li><span class="th">${svgIll(id)}</span><b>${esc(EX[id].name)}</b> — ${s} × ${esc(repsText(EX[id]))}</li>`).join('') + '</ul>';
 }
-function renderPlan() {
-  const n = now(), p = planFor(n), done = doneOn(n), el = $('#planCard');
-  const mainDone = p.main && (p.code === 'force' ? done.some(isForce) : done.includes(p.main));
-  const saunaDone = done.includes('N');
-  let t, head = '';
-  if (n.getHours() >= 18) t = 'S';
-  else if (p.main && !mainDone) t = p.main;
-  else if (p.sauna && !saunaDone) t = 'N';
-  else t = 'S';
-  const progLine = `Programme du ${JOURS[n.getDay()]} : <b>${CODE_LBL[p.code]}</b>${p.sauna ? ' + <b>sauna infrarouge</b>' : ''}`;
-  const saunaBtn = `<button class="start sauna" data-sauna="1">Sauna fait ✓<small>À toucher en sortant du sauna (${saunaMin()} min prévues)</small></button>`;
-  if (isForce(t)) {
-    head = `<h3>Aujourd'hui · ${progLine}</h3><div class="plan-title">${SESS[t].name} — ${SESS[t].sub.toLowerCase()}</div>
-      <div class="plan-sub">≈ ${estMin(t)} min${p.sauna ? ` · puis sauna ${saunaMin()} min` : ''} · matériel : ${SESS[t].mat}</div>${t === 'C' ? `<div class="plan-sub"><b style="color:var(--accent)">Configuration : ${CONFIG[nextConfigC()].short}</b> · 4 min d'installation au début</div>` : ''}${exListHtml(t)}`;
-  } else {
-    let extra = '';
-    if (p.code === 'sortie_longue' && t !== 'S' && t !== 'N') extra = `<div class="note">Jour de sortie longue : regarde la meilleure fenêtre VTT. Sinon, en intérieur : ${SESS[t].name.toLowerCase()}.</div>`;
-    if (p.code === 'repos' && t === 'S') extra = `<div class="note">Jour de repos. Séance du soir uniquement.</div>`;
-    head = `<h3>${t === 'S' && n.getHours() >= 18 ? 'Ce soir' : "Aujourd'hui"} · ${progLine}</h3><div class="plan-title">${SESS[t].name}</div>
-      <div class="plan-sub">${t === 'N' ? `Sauna infrarouge · ${saunaMin()} min · pas de minuteur` : `${SESS[t].sub} · ≈ ${estMin(t)} min`}</div>${extra}`;
-  }
-  if (mainDone && (!p.sauna || saunaDone) && t === 'S' && n.getHours() < 18) head = `<div class="done-msg">✓ Programme du matin fait.</div>` + head;
-  const alts = [];
-  if (isForce(t)) ROT().filter(x => x !== t).forEach(o => alts.push(`<button class="btn" data-start="${o}">Plutôt la ${SESS[o].name}</button>`));
-  // rattrapage : en retard sur les séances de force de la semaine
-  const ws = weekStats(monday(n));
-  if (!isForce(t) && ws.force < forcePlannedUpTo(n) && !done.some(isForce)) alts.push(`<button class="btn hl" data-start="${nextForce()}">Rattrapage · ${SESS[nextForce()].name}</button>`);
-  if (PROG.intensite && t !== 'I') alts.push(`<button class="btn hl" data-start="I">Intensité · 5 × 2 min step</button>`);
-  if (t !== 'M') alts.push(`<button class="btn" data-start="M">Marche 30 min</button>`);
-  if (t !== 'N' && !saunaDone) alts.push(`<button class="btn pk" data-sauna="1">Sauna fait ✓</button>`);
-  if (t !== 'S') alts.push(`<button class="btn" data-start="S">Séance du soir</button>`);
-  const libre = `<div class="note" style="margin-top:1em"><b style="color:var(--text)">Hors programme</b> — séance libre selon le temps dont je dispose (exercices de A et B, mollets inclus, alternance inchangée) :</div>
-    <div class="alts">${LIBRE_MIN.map(m => `<button class="btn" data-start="L${m}">${m} min</button>`).join('')}</div>`;
-  const cls = t === 'N' ? 'start sauna' : (t === 'S' || t === 'M') ? 'start calm' : 'start';
-  const mainBtn = t === 'N' ? saunaBtn : `<button class="${cls}" data-start="${t}">Démarrer<small>${SESS[t].name}</small></button>`;
-  el.innerHTML = head + mainBtn + `<div class="alts">${alts.join('')}</div>${libre}`;
+/* ---------------- Le coach : choix de la séance selon ce qui a déjà été fait ----------------
+   Règles : 48 h entre deux séances de force ; journée facile après un gros effort cardio ;
+   3 séances de force et ~150 min de cardio par semaine (programme.json › cibles) ; jour de repos respecté. */
+function loadOf(h) {
+  if (isForce(h.t) || (h.t === 'L' && +h.min >= 18)) return 'force';
+  if (h.t === 'L') return 'court';
+  if (h.t === 'I' || (h.t === 'V' && /tempo|frac/.test(h.var || '')) || (h.t === 'T' && +h.min >= 120) || (h.t === 'V' && +h.min >= 60)) return 'dur';
+  if (['M', 'V', 'T'].includes(h.t)) return 'cardio';
+  return 'leger';
 }
+function coachFor(d, soir) {
+  const H = doneHist(), on = k => H.filter(h => h.d === k).map(loadOf);
+  const today = on(ymd(d)), yday = on(ymd(addDays(d, -1)));
+  const code = dayCode(d), ws = weekStats(monday(d)), C = PROG.cibles;
+  const daysLeft = 7 - ((d.getDay() + 6) % 7);
+  const forceNeed = Math.max(0, C.force - ws.force), cardioNeed = Math.max(0, (C.endurance_min || 150) - ws.cardio);
+  const velo = hasVelo(), nf = nextForce();
+  const endu = (m) => velo ? `V:endu:${m}` : `M:dehors:${m}`;
+  const fName = t => t === 'C' ? `${SESS.C.name} (${CONFIG[nextConfigC()].short})` : SESS[t].name;
+  if (soir) {
+    if (today.includes('dur') || (today.includes('force') && today.includes('cardio'))) return { type: 'S', why: "Belle journée d'effort : ce soir, juste la séance du soir pour récupérer." };
+    if (today.includes('force')) return { type: velo ? 'V:recup:20' : 'S', why: 'Force faite ce matin ✓. Ce soir : pédalage de récupération si tu as envie de bouger, puis la séance du soir.' };
+    if (cardioNeed > 0 && code !== 'repos') return { type: endu(cardioNeed >= 45 ? 60 : 45), why: `Cardio de la semaine : ${ws.cardio} / ${C.endurance_min || 150} min. Ce soir, ${velo ? 'home trainer' : 'marche'} en endurance.` };
+    return { type: 'S', why: 'Objectifs de la semaine en bonne voie. Ce soir : séance du soir.' };
+  }
+  if (today.includes('force')) return { type: 'S', why: 'Force déjà faite aujourd’hui ✓. Pas de deuxième séance de force : ce soir, séance du soir (ou vélo récupération).' };
+  if (code === 'repos') return { type: 'M:dehors:30', why: 'Jour de repos : une marche tranquille si tu en as envie, rien d’obligatoire.' };
+  if (yday.includes('force')) return { type: 'M:dehors:30', why: `Force hier : on laisse 48 h aux muscles. Ce matin, marche ; ${velo ? 'ce soir, home trainer en endurance' : 'endurance plus tard'} si tu veux.` };
+  if (yday.includes('dur')) return { type: 'M:dehors:30', why: 'Gros effort cardio hier : journée facile ce matin, marche tranquille.' };
+  if (forceNeed > 0 && (code === 'force' || forceNeed >= Math.ceil(daysLeft / 2))) return { type: nf, why: `Séance de force ${ws.force + 1} sur ${C.force} cette semaine : ${fName(nf)}${code !== 'force' ? ' (rattrapage)' : ''}.` };
+  if (code === 'sortie_longue') {
+    const b = WX && WX.ok ? WX.bestOn(d) : null;
+    if (b) return { type: 'T', why: `Jour de sortie longue : meilleure fenêtre VTT ${fmtH(b.t0)}-${fmtH(b.t2)}, ${Math.round(b.temp)} °C, sec.` };
+    return { type: endu(60), why: `Jour de sortie longue, pas de bonne fenêtre VTT : ${velo ? 'home trainer 1 h' : 'marche 1 h'} en endurance.` };
+  }
+  if (cardioNeed > 0) return { type: 'M:dehors:45', why: `Cardio de la semaine : ${ws.cardio} / ${C.endurance_min || 150} min. Marche de 45 min ce matin.` };
+  return { type: 'M:dehors:30', why: 'Semaine bien remplie : marche tranquille.' };
+}
+const typeName = t => {
+  const [b, a, m] = String(t).split(':');
+  if (b === 'V') return `${VELO[a].name} ${m} min`;
+  if (b === 'M') return `Marche ${m || 30} min${a === 'dedans' ? ' (dedans)' : ''}`;
+  if (b === 'T') return 'Sortie VTT';
+  if (/^L/.test(b)) return `Séance express ${b.slice(1)} min`;
+  return SESS[b] ? SESS[b].name : b;
+};
+function renderTiles() {
+  const n = now(), soir = n.getHours() >= 16, rec = coachFor(n, soir), done = doneOn(n), el = $('#tilesCard');
+  const saunaDue = saunaDay(n) && !done.includes('N');
+  const nf = nextForce(), velo = hasVelo();
+  const O = (start, label, extra) => `<button class="opt${start === rec.type ? ' rec' : ''}" data-start="${start}"${extra || ''}>${label}</button>`;
+  const T = (keys, ico, title, sub, opts) => { const isRec = keys.some(k => String(rec.type).startsWith(k));
+    return `<div class="tile${isRec ? ' rec' : ''}"><h4><span>${ico}</span>${title}${isRec ? '<span class="badge">CONSEIL</span>' : ''}</h4><div class="sub">${sub}</div><div class="opts">${opts}</div></div>`; };
+  const fSub = nf === 'C' ? `Prochaine : ${SESS.C.name} · ${CONFIG[nextConfigC()].short} (≈ ${estMin('C')} min, 4 min d'installation)` : `Prochaine : ${SESS[nf].name} · ${SESS[nf].sub.toLowerCase()} (≈ ${estMin(nf)} min)`;
+  const tiles = [
+    T(['A', 'B', 'C', 'L'], '🏋️', 'Entraînement du matin', fSub + '. Express : échauffement + exercices + mollets.',
+      O(nf, `Séance ${nf} complète`) + LIBRE_MIN.map(m => O('L' + m, `${m} min`)).join('') + ROT().filter(x => x !== nf).map(x => O(x, `Plutôt ${x}`)).join('')),
+    velo ? T(['V'], '🚴', 'Home trainer', `Zones à partir de ${pmax()} W (test d'effort) · endurance ${zoneDisp('endu')}` + (PROG.intensite ? '' : ' · tempo et fractionné débloqués à l\'analyse mensuelle'),
+      O('V:recup:20', 'Récup 20 min') + VELO.endu.mins.map(m => O(`V:endu:${m}`, `Endurance ${m} min`)).join('')
+      + (PROG.intensite ? O('V:tempo:45', 'Tempo 45 min') + O('V:frac:40', 'Fractionné 40 min') : '')) : '',
+    T(['M'], '🚶', 'Marche', WX && WX.ok ? (WX.outdoorOk ? 'Météo favorable pour sortir.' : `Météo : ${(WX.indoorForced ? WX.reasons : WX.why).join(', ')}.`) : 'Allure confortable, respiration aisée.',
+      [30, 45, 60].map(m => O(`M:dehors:${m}`, `Dehors ${m} min`)).join('') + O('M:dedans:30', 'Dedans 30 min')),
+    T(['T'], '🚵', 'Sortie VTT', (WX && WX.ok && WX.best ? `Meilleure fenêtre : ${esc(dayName(WX.best.t0))} ${fmtH(WX.best.t0)}-${fmtH(WX.best.t2)}. ` : '') + 'Note ta sortie en rentrant :',
+      [60, 90, 120, 180].map(m => `<button class="opt${rec.type === 'T' && m === 120 ? ' rec' : ''}" data-ride="${m}">${fmtDur(m)}</button>`).join('')),
+    T(['N'], '🔥', 'Sauna infrarouge', saunaDue ? `Prévu aujourd'hui · ${saunaMin()} min.` : done.includes('N') ? 'Fait aujourd’hui ✓' : `${saunaMin()} min · prévu ${PROG.sauna.jours.join(' et ')}.`,
+      `<button class="opt${saunaDue ? ' rec' : ''}" data-sauna="1">Sauna fait ✓</button>`),
+    T(['S'], '🌙', 'Séance du soir', `Respiration 4 s / 6 s puis étirements · ${estMin('S')} min${done.includes('S') ? ' · faite ✓' : ''}`, O('S', 'Démarrer')),
+    PROG.intensite ? T(['I'], '⚡', 'Intensité', '5 × 2 min : montées de step ou VTT', O('I:dedans', 'Step (dedans)') + O('I:dehors', 'VTT (dehors)')) : '',
+  ].join('');
+  const doneTxt = done.length ? `<div class="note">Aujourd'hui : ${doneHist().filter(h => h.d === ymd(n)).map(h => esc(h.label || h.t)).join(' · ')}</div>` : '';
+  el.innerHTML = `<h3>Que fais-tu ${soir ? 'ce soir' : 'maintenant'} ?</h3>
+    <div class="coach">🧭 Conseil du coach : <b>${esc(typeName(rec.type))}</b>. ${esc(rec.why)}${saunaDue ? ` Et le sauna est prévu aujourd'hui.` : ''}</div>${doneTxt}
+    <div class="tiles">${tiles}</div>`;
+}
+/* Heure de lever : réglage habituel (6 h par défaut), ajustable le soir pour le lendemain uniquement. */
+function reglages() { const r = LS.get('reglages', {}); return { lever: /^\d{2}:\d{2}$/.test(r.lever || '') ? r.lever : '06:00', marge: +r.marge || 15 }; }
+function leverPour(d) { return (LS.get('leverJour', {})[ymd(d)]) || reglages().lever; }
+function setLeverPour(d, hhmm) {
+  const m = LS.get('leverJour', {}), today = ymd(now());
+  Object.keys(m).forEach(k => { if (k < today) delete m[k]; });          // on oublie les jours passés
+  if (hhmm && hhmm !== reglages().lever) m[ymd(d)] = hhmm; else delete m[ymd(d)];
+  LS.set('leverJour', m); renderTomorrow();
+}
+const hhmmAdd = (hhmm, min) => { const [h, m] = hhmm.split(':').map(Number); const t = ((h * 60 + m + min) % 1440 + 1440) % 1440; return pad(Math.floor(t / 60)) + ':' + pad(t % 60); };
 function renderTomorrow() {
   const d = addDays(now(), 1), p = planFor(d), el = $('#tomorrowCard');
-  const set = LS.get('reglages', { fin: '07:00', marge: 15 });
+  const set = reglages(), lv = leverPour(d), ajuste = lv !== set.lever;
   let html = `<h3>Demain · ${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}</h3>`;
   const parts = []; let total = 0;
   let vttLine = '';
   if (p.code === 'sortie_longue' && WX && WX.ok) {
     const b = WX.bestOn(d);
     if (b) vttLine = `<div class="big" style="margin-top:.4em"><span style="color:var(--accent)">Sortie longue VTT :</span> ${fmtH(b.t0)}-${fmtH(b.t2)}, ${Math.round(b.temp)} °C, sec, vent ${Math.round(b.wind)} km/h</div>`;
-    else vttLine = `<div class="note">Pas de bonne fenêtre VTT demain → ${SESS[p.main].name.toLowerCase()} en intérieur.</div>`;
+    else vttLine = `<div class="note">Pas de bonne fenêtre VTT demain.</div>`;
   }
-  if (p.main) { parts.push(`${SESS[p.main].name} ≈ ${estMin(p.main)} min`); total += estMin(p.main); }
-  if (p.sauna) { parts.push(`sauna infrarouge ${saunaMin()} min`); total += saunaMin() + (p.main ? 10 : 0); }
+  const cz = coachFor(d, false), main = ['S', 'T'].includes(cz.type) ? null : cz.type;
+  if (main) { parts.push(`${typeName(main)} ≈ ${estMin(main)} min`); total += estMin(main); }
+  if (cz.type === 'T') parts.push('sortie VTT (selon la fenêtre météo)');
+  if (p.sauna) { parts.push(`sauna infrarouge ${saunaMin()} min`); total += saunaMin() + (main ? 10 : 0); }
   if (!parts.length) {
     html += `<div class="big">Repos. Séance du soir uniquement (${estMin('S')} min).</div><div class="note">Lever libre.</div>`;
   } else {
-    const [hh, mm] = String(set.fin || '07:00').split(':').map(Number);
-    const fin = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh || 7, mm || 0);
-    const debut = new Date(fin - total * 60000), lever = new Date(debut - (+set.marge || 15) * 60000);
-    const mat = [p.main ? SESS[p.main].mat : '', p.sauna ? SESS.N.mat : ''].filter(Boolean).join(' · ');
+    const [hh, mm] = lv.split(':').map(Number);
+    const lever = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm);
+    const debut = new Date(+lever + set.marge * 60000), fin = new Date(+debut + total * 60000);
+    const mat = [main ? SESS[main.split(':')[0][0] === 'L' ? 'L' : main.split(':')[0]].mat : '', p.sauna ? SESS.N.mat : ''].filter(Boolean).join(' · ');
     html += `<div class="big">${parts.join(', puis ')}${p.main && p.sauna ? ' (+10 min de transition)' : ''}</div>
       <div class="wake">Lever ${fmtH(lever)} <span>· début ${fmtH(debut)} · fin ${fmtH(fin)}</span></div>
-      <div class="note">Total ≈ ${total} min. Matériel à préparer ce soir : ${esc(mat)}.</div>`;
-    if (p.main && isForce(p.main)) html += exListHtml(p.main);
+      <div class="wakeadj"><button class="btn" id="bLevMoins">− 15 min</button><input type="time" id="tmLever" value="${lv}" aria-label="Lever demain"><button class="btn" id="bLevPlus">+ 15 min</button>
+        ${ajuste ? `<button class="btn" id="bLevReset">Revenir à ${fmtH(new Date(2000, 0, 1, ...set.lever.split(':').map(Number)))}</button>` : ''}</div>
+      <div class="note">${ajuste ? 'Lever ajusté pour demain seulement.' : `Lever habituel (${fmtH(new Date(2000, 0, 1, hh, mm))}) : ajuste-le ici ce soir si besoin.`}</div>
+      <div class="note">Total ≈ ${total} min. Matériel à préparer ce soir : ${esc(mat)}.</div><div class="note">🧭 ${esc(cz.why)}</div>`;
+    if (main && isForce(main)) html += exListHtml(main);
   }
   el.innerHTML = html + vttLine;
+  const on = (id, f) => { const x = $(id); if (x) x.onclick = f; };
+  on('#bLevMoins', () => setLeverPour(d, hhmmAdd(lv, -15)));
+  on('#bLevPlus', () => setLeverPour(d, hhmmAdd(lv, 15)));
+  on('#bLevReset', () => setLeverPour(d, null));
+  const ti = $('#tmLever'); if (ti) ti.onchange = () => setLeverPour(d, ti.value);
 }
 function renderBilan() {
   const n = now(), mon = monday(n), el = $('#bilanCard'), C = PROG.cibles;
@@ -1108,7 +1244,7 @@ function renderBilan() {
     const m = addDays(mon, -7 * w), s = weekStats(m);
     const plan = w === 0 ? forcePlannedUpTo(n) : Object.values(PROG.semaine).filter(x => x === 'force').length;
     fDone += Math.min(s.force, plan); fPlan += plan;
-    rows += `<tr><td>${w === 0 ? 'Cette semaine' : `Sem. du ${m.getDate()} ${MOIS[m.getMonth()].slice(0, 4)}.`}</td><td>${s.force}</td><td>${s.libre}</td><td>${s.marche + s.inten}</td><td>${s.sauna}</td><td>${s.soir}</td><td>${s.min}</td></tr>`;
+    rows += `<tr><td>${w === 0 ? 'Cette semaine' : `Sem. du ${m.getDate()} ${MOIS[m.getMonth()].slice(0, 4)}.`}</td><td>${s.force}</td><td>${s.libre}</td><td>${s.cardio}</td><td>${s.sauna}</td><td>${s.soir}</td><td>${s.min}</td></tr>`;
   }
   const last = doneHist().slice(-1)[0];
   const lastTxt = last ? `Dernière séance : ${SESS[last.t] ? SESS[last.t].name : last.t} le ${JOURS[parseLocal(last.d).getDay()]} ${parseLocal(last.d).getDate()} (${last.min} min).` : 'Aucune séance enregistrée pour l’instant.';
@@ -1122,13 +1258,13 @@ function renderBilan() {
   }
   el.innerHTML = `<h3>Bilan · programme ${esc(PROG.version)}</h3>
     <div class="week">${week}</div>
-    <div class="stats">${stat(ws.force, C.force, 'force')}${stat(ws.sauna, C.sauna, 'sauna')}${stat(ws.soir, C.soir, 'soirs')}${stat(ws.marche + ws.inten, C.marche, 'marche / intensité')}${stat(ws.min, null, 'minutes')}</div>
+    <div class="stats">${stat(ws.force, C.force, 'force')}${stat(ws.sauna, C.sauna, 'sauna')}${stat(ws.soir, C.soir, 'soirs')}${stat(ws.cardio, C.endurance_min || 150, 'min de cardio')}${stat(ws.min, null, 'minutes')}</div>
     <div class="note">${lastTxt} Régularité force sur 4 semaines : <b>${fPlan ? Math.round(100 * fDone / fPlan) : 0} %</b> des séances prévues.</div>
     ${objs}${PROG.note ? `<div class="note">${esc(PROG.note)}</div>` : ''}
-    <table class="w4"><tr><th>4 semaines</th><th>Force</th><th>Libre</th><th>Marche</th><th>Sauna</th><th>Soirs</th><th>Min</th></tr>${rows}</table>
+    <table class="w4"><tr><th>4 semaines</th><th>Force</th><th>Libre</th><th>Cardio min</th><th>Sauna</th><th>Soirs</th><th>Min</th></tr>${rows}</table>
     <div class="cal">${cal}</div>
     <div class="legend"><span><span class="tag t-A">A</span>/<span class="tag t-B">B</span>/<span class="tag t-C">C</span> force</span><span><span class="tag t-L">L</span> libre</span>
-      <span><span class="tag t-I">I</span> intensité</span><span><span class="tag t-M">M</span> marche</span><span><span class="tag t-N">N</span> sauna</span><span><span class="tag t-S">S</span> soir</span></div>`;
+      <span><span class="tag t-I">I</span> intensité</span><span><span class="tag t-M">M</span> marche</span><span><span class="tag t-V">V</span> home trainer</span><span><span class="tag t-T">T</span> VTT</span><span><span class="tag t-N">N</span> sauna</span><span><span class="tag t-S">S</span> soir</span></div>`;
 }
 function dayName(d) {
   const diff = Math.round((startOfDay(d) - startOfDay(now())) / 864e5), j = JOURS[d.getDay()];
@@ -1173,12 +1309,12 @@ function renderWeather() {
   }
 }
 function renderSettings() {
-  const s = LS.get('reglages', { fin: '07:00', marge: 15 });
-  $('#setFin').value = s.fin || '07:00'; $('#setMarge').value = String(s.marge || 15);
+  const s = reglages();
+  $('#setLever').value = s.lever; $('#setMarge').value = String(s.marge);
   $('#progNote').textContent = `Programme : ${PROG.version}. Les objectifs se modifient dans programme.json, après chaque analyse mensuelle.`;
 }
 function saveSettings() {
-  LS.set('reglages', { fin: $('#setFin').value || '07:00', marge: +$('#setMarge').value || 15 });
+  LS.set('reglages', { lever: $('#setLever').value || '06:00', marge: +$('#setMarge').value || 15 });
   renderTomorrow();
 }
 
@@ -1220,8 +1356,7 @@ function showChoice(base) {
   $('#choiceWx').textContent = wx;
   const b = (lieu, title, sub, cls) => `<button class="start ${cls}" data-start="${base}:${lieu}">${title}<small>${sub}</small></button>`;
   $('#choiceBtns').innerHTML = b('dehors', 'Dehors', M ? 'Marche' : 'Montées à VTT', '')
-    + b('dedans', 'Dedans', M ? 'Marche sur place' : 'Montées de step', 'calm')
-    + (hasVelo() ? b('velo', 'Vélo', "Vélo d'appartement", 'calm') : '');
+    + b('dedans', 'Dedans', M ? 'Marche sur place' : 'Montées de step', 'calm');
   show('choice');
 }
 const LIEU_LBL = { dehors: 'dehors', dedans: 'dedans', velo: 'vélo' };
@@ -1231,6 +1366,7 @@ function startSession(type) {
   if (L) base = 'L';
   if (base === 'I' && !PROG.intensite) return;               // intensité seulement si le programme l'inclut
   if ((base === 'M' || base === 'I') && !lieu) { showChoice(base); return; }
+  const parts = String(type).split(':');
   let cfg = 0;
   if (/^C[123]$/.test(base)) { cfg = +base[1]; base = 'C'; }
   else if (base === 'C') { cfg = nextConfigC(); }
@@ -1238,7 +1374,8 @@ function startSession(type) {
   unlockAudio(); keepAwake(true);
   R.type = base; R.cfg = cfg; R.lieu = lieu || '';
   R.label = SESS[base].name + (L ? ' ' + type.slice(1) + ' min' : '') + (cfg ? ' · ' + CONFIG[cfg].short : '') + (lieu ? ' · ' + LIEU_LBL[lieu] : '');
-  if (base === 'M' && lieu === 'velo') R.label = 'Vélo 30 min';
+  if (base === 'M') R.label = `Marche ${+parts[2] || 30} min · ${LIEU_LBL[lieu] || lieu}`;
+  if (base === 'V') { const v = parts[1] || 'endu'; R.var = v; R.lieu = 'home trainer'; R.label = `${VELO[v].name} ${+parts[2] || VELO[v].mins[0]} min`; } else R.var = '';
   R.steps = buildSteps(type); R.i = 0; R.paused = false; R.startedAt = Date.now(); R.start = now();
   R.total = R.steps.reduce((a, s) => a + s.dur, 0);
   R.log = {};
@@ -1257,7 +1394,7 @@ function nextWork(i, steps) { steps = steps || R.steps; for (let k = i + 1; k < 
 const workSegs = st => [st.e.name + '.', `Série ${st.set} sur ${st.sets}.`, repsText(st.e) + '.', st.e.safety];
 function restSegs(st, nx) {
   const intro = nx && nx.kind === 'work' && nx.set === 1;
-  const d = intro ? [`Prochain exercice : ${nx.e.name}.`, DESC[nx.id] ? DESC[nx.id].say : ''] : [];
+  const d = intro ? [`Prochain exercice : ${nx.e.name}.`, DESC[nx.id] && !st.short ? DESC[nx.id].say : ''] : [];
   if (st.prep) return ['Installation.'].concat(d);
   return [`Repos, ${st.dur} secondes.`].concat(d);
 }
@@ -1270,7 +1407,7 @@ function allPhrases() {             // toutes les phrases que l'app peut dire �
   const keepLF = LS.get('derniereForce', null);
   ['A', 'B', 'C'].forEach(lf => {
     LS.set('derniereForce', lf);
-    ['A', 'B', 'C1', 'C2', 'C3', 'I:dedans', 'I:dehors', 'I:velo', 'S', 'M:dehors', 'M:dedans', 'M:velo', 'L10', 'L20', 'L30', 'L40'].forEach(type => {
+    ['A', 'B', 'C1', 'C2', 'C3', 'I:dedans', 'I:dehors', 'S', 'M:dehors:30', 'M:dehors:45', 'M:dehors:60', 'M:dedans:30', 'V:recup:20', 'V:endu:30', 'V:endu:45', 'V:endu:60', 'V:tempo:45', 'V:frac:40', 'L10', 'L15', 'L20', 'L30', 'L40'].forEach(type => {
       const steps = buildSteps(type);
       steps.forEach((st, i) => {
         if (st.kind === 'work') { add(workSegs(st)); }
@@ -1296,7 +1433,7 @@ function enterStep() {
   $('#illus').innerHTML = st.kind === 'rest' ? illFor(nextWork(R.i)) : illFor(st);
   if (st.kind === 'work') {
     const e = st.e;
-    set('#phase', 'Exercice ' + st.exIndex + '/' + st.exCount); set('#exName', e.name); set('#exDetail', e.detail + (e.charge ? ` · broche : ${platesTxt(e.charge, e.both)}` : ''));
+    set('#phase', 'Exercice ' + st.exIndex + '/' + st.exCount + (e.test ? ' · à tester' : '')); set('#exName', e.name); set('#exDetail', e.detail + (e.charge ? ` · broche : ${platesTxt(e.charge, e.both)}` : ''));
     set('#exTarget', repsText(e)); set('#exSet', `Série ${st.set} sur ${st.sets}`); set('#exSafety', e.safety);
     set('#ringLbl', 'temps de série');
     say(workSegs(st));
@@ -1316,8 +1453,8 @@ function enterStep() {
     if (st.cls) stage.classList.add(st.cls);
     if (st.pts) { stage.classList.add('is-intro'); $('#exDesc').innerHTML = st.pts.map(x => `<li>${x}</li>`).join(''); }
     set('#phase', st.label); set('#exName', st.title); set('#exDetail', st.detail);
-    set('#exTarget', st.dur >= 120 ? Math.round(st.dur / 60) + ' minutes' : st.dur + ' secondes'); set('#exSet', '');
-    set('#exSafety', st.cls === 'is-watch' ? 'Appuie sur « Passer » quand la montre est lancée.' : 'Expire à l’effort, ne bloque jamais ta respiration.');
+    set('#exTarget', st.target || (st.dur >= 120 ? Math.round(st.dur / 60) + ' minutes' : st.dur + ' secondes')); set('#exSet', st.target ? Math.round(st.dur / 60) + ' minutes' : '');
+    set('#exSafety', st.safety || (st.cls === 'is-watch' ? 'Appuie sur « Passer » quand la montre est lancée.' : 'Expire à l’effort, ne bloque jamais ta respiration.'));
     set('#ringLbl', 'restant');
     say(st.say);
   } else if (st.kind === 'breath') {
@@ -1387,7 +1524,7 @@ function record(statut) {
   const end = now(), mins = Math.max(1, Math.round((Date.now() - R.startedAt) / 60000));
   const p = planFor(R.start);
   const h = getHist();
-  h.push({ d: ymd(R.start), start: hms(R.start), end: hms(end), t: R.type, label: R.label, statut, min: mins, lieu: R.lieu || '', cfg: R.cfg || '',
+  h.push({ d: ymd(R.start), start: hms(R.start), end: hms(end), t: R.type, label: R.label, statut, min: mins, lieu: R.lieu || '', cfg: R.cfg || '', var: R.var || '',
     prog: CODE_LBL[p.code] + (p.sauna ? ' + sauna' : ''), v: PROG.version,
     ex: Object.values(R.log).map(l => ({ name: l.name, planned: l.planned, done: l.done, cible: l.cible, start: l.start, end: l.end })) });
   LS.set('historique', h.slice(-1000));
@@ -1414,7 +1551,7 @@ function finish() {
   recap += `<div class="note">Cette semaine : force ${ws.force} / ${PROG.cibles.force} · sauna ${ws.sauna} / ${PROG.cibles.sauna} · soirs ${ws.soir} / ${PROG.cibles.soir}${isForce(R.type) ? ` · prochaine force : ${SESS[nextForce()].name}` : ''}</div>`;
   $('#endRecap').innerHTML = recap;
   const strength = isForce(R.type) || R.type === 'L';   // A, B, C, libre
-  $('#endWatch').innerHTML = strength
+  $('#endWatch').innerHTML = R.type === 'V' ? `Arrête et enregistre la séance sur l'Apple Watch : Vélo en intérieur<small>Sans cela, rien n'arrive dans Apple Santé.</small>` : strength
     ? `Arrête et enregistre la séance sur l'Apple Watch : Renforcement musculaire fonctionnel<small>Sans cela, rien n'arrive dans Apple Santé.</small>`
     : `Arrête et enregistre la séance sur l'Apple Watch<small>Sans cela, rien n'arrive dans Apple Santé.</small>`;
   // enchaînement : sauna prévu aujourd'hui et pas encore fait
@@ -1431,8 +1568,17 @@ function finish() {
 /* ---------------- Événements ---------------- */
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-start]'); if (b) return startSession(b.dataset.start);
-  if (ev.target.closest('[data-sauna]')) logSauna();
+  if (ev.target.closest('[data-sauna]')) return logSauna();
+  const r = ev.target.closest('[data-ride]'); if (r) logRide(+r.dataset.ride);
 });
+function logRide(min) {           // sortie VTT : notée en rentrant (début = maintenant − durée)
+  const end = now(), start = new Date(end - min * 60000), p = planFor(end), h = getHist();
+  h.push({ d: ymd(end), start: hms(start), end: hms(end), t: 'T', label: `Sortie VTT ${fmtDur(min)}`, statut: 'terminée', min, lieu: 'dehors',
+    prog: CODE_LBL[p.code] + (p.sauna ? ' + sauna' : ''), v: PROG.version, ex: [{ name: 'Sortie VTT', planned: 1, done: 1, cible: fmtDur(min), start: hms(start), end: hms(end) }] });
+  LS.set('historique', h.slice(-1000));
+  renderAll(); show('home');
+}
+const fmtDur = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + pad(m % 60) : '') : m + ' min');
 function logSauna() {             // pas de minuteur : on note le sauna en sortant (début = maintenant − durée prévue)
   const end = now(), start = new Date(end - saunaMin() * 60000), p = planFor(end), h = getHist();
   h.push({ d: ymd(end), start: hms(start), end: hms(end), t: 'N', label: SESS.N.name, statut: 'terminée', min: saunaMin(),
@@ -1445,13 +1591,13 @@ $('#bMute').onclick = $('#bMuteHome').onclick = () => { unlockAudio(); setMuted(
 $('#bPause').onclick = togglePause;
 $('#bSkip').onclick = () => { stopAudio(); try { speechSynthesis.cancel(); } catch (e) {} if (R.paused) togglePause(); nextStep(); };
 $('#bStop').onclick = () => { if (confirm('Arrêter la séance ? Elle sera notée « interrompue » dans l’export, pas dans le bilan.')) stopSession(); };
-$('#setFin').onchange = $('#setMarge').onchange = saveSettings;
+$('#setLever').onchange = $('#setMarge').onchange = saveSettings;
 $('#bExport').onclick = exportCsv;
 $('#bChoiceBack').onclick = () => show('home');
 
 // hooks de test (Playwright) — sans effet en usage normal
 window.__coach = { phrases: allPhrases, aud: () => AUD, jump(i) { R.i = i; enterStep(); }, steps: () => R.steps, csv: buildCsv, prog: () => PROG,
-  state: () => ({ wx: WX, next: nextForce(), plan: planFor(now()) }), finish };
+  state: () => ({ wx: WX, next: nextForce(), plan: planFor(now()), coach: coachFor(now(), now().getHours() >= 16) }), finish };
 
 /* ---------------- Démarrage ---------------- */
 (function init() {

@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-22",
-  "note": "Rotation A / B / C avec l'espalier Artimex et préparation moto progressive. Objectifs à redéfinir après la première analyse mensuelle de l'export Apple Watch.",
+  "version": "2026-11-30",
+  "note": "Accueil en pavés : tu choisis, le coach conseille et ajuste (48 h entre deux séances de force, journée facile après un gros effort). Home trainer : zones calculées sur les 120 W du test d'effort.",
   "semaine": {
     "lundi": "force",
     "mardi": "marche",
@@ -10,19 +10,36 @@
     "samedi": "sortie_longue",
     "dimanche": "repos"
   },
-  "sauna": { "jours": ["mardi", "jeudi"], "duree_min": 25 },
-  "cibles": { "force": 3, "sauna": 2, "soir": 7, "marche": 2 },
+  "sauna": {
+    "jours": [
+      "mardi",
+      "jeudi"
+    ],
+    "duree_min": 25
+  },
+  "cibles": {
+    "force": 3,
+    "sauna": 2,
+    "soir": 7,
+    "marche": 2,
+    "endurance_min": 150
+  },
   "intensite": false,
   "seance_c": true,
   "plaque_kg": 2,
-  "equipement": [],
+  "equipement": [
+    "velo"
+  ],
   "repos_series_s": 60,
   "repos_exercices_s": 75,
   "objectifs": [
     "3 séances de force par semaine, en rotation A / B / C (C = espalier Artimex)",
+    "150 min de cardio par semaine (marche, home trainer, VTT), en endurance",
     "Préparation moto (Himalaya, été 2027) : dos, anti-rotation, posture, tenue du guidon",
     "Sauna infrarouge 2 matins par semaine",
-    "Séance du soir tous les soirs",
-    "Une sortie longue VTT le samedi si la météo le permet"
-  ]
+    "Séance du soir tous les soirs"
+  ],
+  "velo": {
+    "pmax_w": 120
+  }
 }

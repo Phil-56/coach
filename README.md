@@ -14,13 +14,27 @@ reste sur l'iPhone et s'exporte en CSV pour l'analyse mensuelle avec les donnée
 
 ## Ce que fait l'app
 
+- **Accueil en pavés** : à l'ouverture, tu choisis ce que tu fais — *Entraînement du matin* (séance
+  complète A/B/C ou express 10, 15, 20, 30, 40 min), *Home trainer*, *Marche* (30, 45, 60 min dehors ou
+  30 min dedans), *Sortie VTT* (notée en rentrant : 1 h à 3 h), *Sauna*, *Séance du soir*, et *Intensité*
+  si elle est débloquée.
+- **Le coach** affiche son conseil du moment et encadre en vert le pavé conseillé, en tenant compte de ce
+  qui a déjà été fait : 48 h entre deux séances de force, pas deux séances de force le même jour, journée
+  facile après un gros effort (VTT ≥ 2 h, home trainer ≥ 1 h, tempo, fractionné), dimanche au repos,
+  rattrapage si la force est en retard dans la semaine, et objectif de cardio (150 min par semaine). Le soir,
+  il propose plutôt le home trainer ou la séance du soir. La carte « Demain » suit le même conseil.
+- **Home trainer** : cibles en watts calculées à partir des **120 W** du test d'effort (`velo.pmax_w` dans
+  `programme.json`) : récupération 55-60 W, endurance 65-80 W, tempo 85-90 W, effort 95-105 W
+  (jamais au-delà de 88 %). Récup 20 min et endurance 30/45/60 min ; tempo 45 min et fractionné 40 min
+  seulement quand `intensite` est à `true`. Cadence 80-90 tr/min, rappel pour boire toutes les 10 min,
+  mollets excentriques à la fin (≈ 4 min). En mode ERG du home trainer, règle simplement la puissance cible.
 - **Programme de la semaine** (défini dans `programme.json`) : force lundi / mercredi / vendredi
   (**rotation A / B / C**), marche mardi / jeudi, sortie longue VTT le samedi, repos le dimanche,
   **sauna infrarouge mardi et jeudi matin**, séance du soir tous les soirs.
 - **Séance C — espalier Artimex** (câbles, poulies, pile de poids de 11 plaques de 2 kg par colonne) :
   une seule configuration par séance, réglée pendant **4 min d'installation guidée** au début, avec une
   poignée sur chaque câble. Les deux configurations alternent d'une séance C à l'autre :
-  - *Poulies à mi-hauteur* : tirage à un bras, écarté inversé, Pallof press, développé debout, flexion des poignets, mollets.
+  - *Poulies à mi-hauteur (tirages)* : tirage à un bras, tirage deux mains, tirage haut, Pallof press, développé à un bras, flexion des poignets, mollets. **Règle : le câble sort à peu près droit du mur (± 30°), jamais croisé ni tiré de côté** (sinon il se tord dans la poulie).
   - *Poulies en haut* : tirage bras tendus, tirage à genoux, tirage visage, flexions moto, bird dog, mollets.
   La position de la broche conseillée (ex. « 3 plaques (6 kg) ») s'affiche pour chaque exercice ; ajuste-la
   pour faire 12 à 20 répétitions avec 2 à 3 en réserve.
@@ -42,8 +56,10 @@ reste sur l'iPhone et s'exporte en CSV pour l'analyse mensuelle avec les donnée
 - **Sauna** : pas de minuteur. Un bouton **« Sauna fait ✓ »** à toucher en sortant ; l'app note le
   sauna avec un début égal à « maintenant − durée prévue » (25 min par défaut).
 - **Demain** : la veille, l'app affiche la séance du lendemain, sa durée, le matériel à préparer et
-  **l'heure de lever** (réglages : heure de fin souhaitée, temps entre le lever et le début).
-  Fin de séance par défaut : **7 h 00**. Ex. : séance A ≈ 33 min, marge 15 min → *Lever 6 h 12 · début 6 h 27*.
+  les horaires à partir de **l'heure de lever** : **6 h 00 par défaut** (Réglages › Lever habituel), puis
+  le temps entre le lever et le début (15 min). Ex. : séance A ≈ 33 min → *Lever 6 h · début 6 h 15 · fin 6 h 48*.
+  **Chaque soir**, la carte « Demain » permet d'ajuster le lever du lendemain (− 15 min / + 15 min ou heure
+  tapée) ; cet ajustement ne vaut que pour ce jour-là, ensuite on revient au lever habituel.
   Jour marche + sauna : 30 + 25 + 10 min de transition. Après 18 h, cette carte passe en premier.
 - **Bilan** à partir des séances faites : semaine en cours jour par jour (prévu / fait), compteurs
   force / sauna / soirs / marche par rapport aux cibles, régularité de la force sur 4 semaines,
@@ -71,7 +87,8 @@ Tout se règle dans `programme.json`, sans toucher à la page :
   "intensite": false,
   "seance_c": true,
   "plaque_kg": 2,
-  "equipement": [],
+  "equipement": ["velo"],
+  "velo": { "pmax_w": 120 },
   "repos_series_s": 60,
   "repos_exercices_s": 75,
   "objectifs": ["…", "…"]
@@ -81,6 +98,7 @@ Tout se règle dans `programme.json`, sans toucher à la page :
 - Valeurs possibles pour chaque jour : `force`, `marche`, `sortie_longue`, `intensite`, `repos`.
 - `intensite: true` ajoute la séance intensité (5 × 2 min de montées de step) : proposée en option,
   et utilisée le jour `sortie_longue` s'il n'y a pas de fenêtre VTT.
+- `velo.pmax_w` : puissance maximale du dernier test d'effort, base de toutes les cibles en watts ; `cibles.endurance_min` : minutes de cardio visées par semaine.
 - `seance_c: false` revient à l'alternance A / B seule ; `plaque_kg` = poids d'une plaque de l'espalier ;
   `equipement: ["velo"]` active le vélo d'appartement.
 - Les repos sont toujours ramenés entre 60 et 90 s, même si le fichier indique autre chose.
@@ -100,7 +118,7 @@ Fichiers, AirDrop, Mail…). Fichier `coach-historique-AAAA-MM-JJ.csv`, séparat
 | colonne | contenu |
 |---|---|
 | `date`, `jour` | date de la séance |
-| `seance`, `code` | ex. « Séance A » / `A` ; codes : A, B, C (espalier), L (libre), I (intensité), M (marche), N (sauna), S (soir) |
+| `seance`, `code` | ex. « Séance A » / `A` ; codes : A, B, C (espalier), V (home trainer), T (sortie VTT), L (libre / express), I (intensité), M (marche), N (sauna), S (soir) |
 | `statut` | `terminée` ou `interrompue` (arrêtée après plus d'1 min ; absente du bilan, présente dans l'export) |
 | `heure_debut`, `heure_fin`, `duree_min` | horaires réels de la séance, à recaler sur les entraînements Apple Watch |
 | `programme_du_jour` | ce qui était prévu ce jour-là (ex. « Marche 30 min + sauna ») |
