@@ -1,5 +1,5 @@
 // Coach — service worker : fonctionnement hors ligne après le premier chargement.
-const CACHE = 'coach-v6';
+const CACHE = 'coach-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './programme.json', './voix.json', './voix.m4a'];
 
@@ -35,7 +35,13 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(key)));
     return;
   }
-  // coquille : cache d'abord, mise à jour en arrière-plan
+  // la page elle-même : toujours le réseau d'abord (nouvelle version visible tout de suite), cache seulement hors ligne
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); } return r; })
+      .catch(() => caches.match('./index.html')));
+    return;
+  }
+  // icônes, manifeste : cache d'abord, mise à jour en arrière-plan
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => {
     const net = fetch(e.request).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); } return r; }).catch(() => hit);
     return hit || net;

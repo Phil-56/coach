@@ -32,8 +32,9 @@ reste sur l'iPhone et s'exporte en CSV pour l'analyse mensuelle avec les donnée
   (**rotation A / B / C**), marche mardi / jeudi, sortie longue VTT le samedi, repos le dimanche,
   **sauna infrarouge mardi et jeudi matin**, séance du soir tous les soirs.
 - **Séance C — espalier Artimex** (câbles, poulies, pile de poids de 11 plaques de 2 kg par colonne) :
-  une seule configuration par séance, réglée pendant **4 min d'installation guidée** au début, avec une
-  poignée sur chaque câble. Les deux configurations alternent d'une séance C à l'autre :
+  les poulies restent **à hauteur de poitrine**, une poignée sur chaque câble : rien à monter, juste
+  **30 s pour régler la broche** au début. Les configurations « poulies en haut » et « poulies en bas + barre »
+  (4 min d'installation) restent disponibles via `poulies_c` dans programme.json, mais ne sont plus utilisées :
   - *Poulies à mi-hauteur (tirages)* : tirage à un bras, tirage deux mains, tirage haut, Pallof press, développé à un bras, flexion des poignets, mollets. **Règle : le câble sort à peu près droit du mur (± 30°), jamais croisé ni tiré de côté** (sinon il se tord dans la poulie).
   - *Poulies en haut* : tirage bras tendus, tirage à genoux, tirage visage, flexions moto, bird dog, mollets.
   La position de la broche conseillée (ex. « 3 plaques (6 kg) ») s'affiche pour chaque exercice ; ajuste-la
@@ -64,8 +65,12 @@ reste sur l'iPhone et s'exporte en CSV pour l'analyse mensuelle avec les donnée
 - **Bilan** à partir des séances faites : semaine en cours jour par jour (prévu / fait), compteurs
   force / sauna / soirs / marche par rapport aux cibles, régularité de la force sur 4 semaines,
   tableau des 4 dernières semaines, calendrier. Bouton **Rattrapage** si une séance de force a été manquée.
-- **Hors programme** : séance libre de 10, 20, 30 ou 40 min, construite uniquement avec les exercices
-  de A et B, échauffement et mollets excentriques toujours inclus, sans toucher à l'alternance.
+- **Au lancement, haltères ou espalier** : « Séance complète… » et chaque durée express ouvrent un écran
+  de choix. *Haltères (classique)* = séance A ou B (la suivante des deux) ; *Espalier (poulies)* = séance C.
+  Le choix conseillé par l'ordre du programme porte une coche ✓.
+- **Hors programme** : séance express de 10, 15, 20, 30 ou 40 min. *Haltères* : exercices de A et B
+  seulement ; *espalier* : exercices aux poulies à hauteur de poitrine d'abord (30 s pour la broche), puis A / B
+  si le temps le permet. Échauffement et mollets excentriques toujours inclus, sans toucher à l'alternance.
 - **Météo Annecy** (Open-Meteo) : intérieur / extérieur, **meilleure fenêtre VTT de 2 h** sur 3 jours,
   rappel de protection solaire si UV ≥ 3, alerte boue si > 5 mm de pluie sur 24 h. Si la météo ne
   répond pas en 3 s : « Météo indisponible — séance en intérieur ».
@@ -86,6 +91,7 @@ Tout se règle dans `programme.json`, sans toucher à la page :
   "cibles": { "force": 3, "sauna": 2, "soir": 7, "marche": 2 },
   "intensite": false,
   "seance_c": true,
+  "poulies_c": [1],
   "plaque_kg": 2,
   "equipement": ["velo"],
   "velo": { "pmax_w": 120 },
@@ -99,7 +105,8 @@ Tout se règle dans `programme.json`, sans toucher à la page :
 - `intensite: true` ajoute la séance intensité (5 × 2 min de montées de step) : proposée en option,
   et utilisée le jour `sortie_longue` s'il n'y a pas de fenêtre VTT.
 - `velo.pmax_w` : puissance maximale du dernier test d'effort, base de toutes les cibles en watts ; `cibles.endurance_min` : minutes de cardio visées par semaine.
-- `seance_c: false` revient à l'alternance A / B seule ; `plaque_kg` = poids d'une plaque de l'espalier ;
+- `seance_c: false` revient à l'alternance A / B seule ; `poulies_c` : configurations des poulies de la séance C
+  (`[1]` = toujours à hauteur de poitrine ; `[1, 2, 3]` = rotation avec poulies en haut puis en bas + barre) ; `plaque_kg` = poids d'une plaque de l'espalier ;
   `equipement: ["velo"]` active le vélo d'appartement.
 - Les repos sont toujours ramenés entre 60 et 90 s, même si le fichier indique autre chose.
 - Les exercices, les séries et les fourchettes de répétitions (jamais sous 12) sont dans la page et

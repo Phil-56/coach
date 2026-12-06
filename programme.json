@@ -26,6 +26,9 @@
   },
   "intensite": false,
   "seance_c": true,
+  "poulies_c": [
+    1
+  ],
   "plaque_kg": 2,
   "equipement": [
     "velo"
